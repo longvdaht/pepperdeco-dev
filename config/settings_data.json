@@ -405,6 +405,33 @@
         "settings": {
           "show_preview_data": true
         }
+      },
+      "13404945217663073764": {
+        "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_app/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
+        "disabled": false,
+        "settings": {
+          "text_wishlist": "Wishlist",
+          "text_wishlist_plural": "Wishlists",
+          "text_subgroup": "Subgroup",
+          "text_subgroup_plural": "Subgroups",
+          "link_to_product": true,
+          "open_product_new_tab": true,
+          "quote_only_hide_on_product": false,
+          "quote_only_price_selectors": "",
+          "quote_only_buy_selectors": "",
+          "v2_text_color": "#111111",
+          "v2_card_background": "#FBF6EF",
+          "v2_card_border_color": "#E7DFD3",
+          "v2_tile_background": "#F6EFE7",
+          "v2_thumbnail_background": "#F0E8DC",
+          "v2_input_background": "#FFFEF9",
+          "v2_panel_background": "#FBF6EF",
+          "v2_primary_button_background": "#111111",
+          "v2_primary_button_text_color": "#FFFFFF",
+          "v2_action_button_background": "#FFFFFF",
+          "v2_action_button_text_color": "#111111",
+          "v2_action_button_border_color": "#D9D2C7"
+        }
       }
     }
   },
