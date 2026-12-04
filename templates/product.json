@@ -39,6 +39,30 @@
         "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8": {
           "type": "tabset",
           "settings": {}
+        },
+        "b2b_wishlist_project_planner_wishlist_pdp_ne3YPF": {
+          "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_pdp/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
+          "settings": {
+            "design": "v2",
+            "button_text": "ADD TO PROJECT",
+            "button_display": "icon_text",
+            "button_icon": "IconBookmark",
+            "custom_icon_svg": "",
+            "button_width": "auto",
+            "button_corner_radius": 0,
+            "trigger_background": "#CECFC3",
+            "trigger_text_color": "#000000",
+            "trigger_border_color": "",
+            "background": "#FFFFFF",
+            "text_color": "#000000",
+            "primary_button_background": "#121212",
+            "primary_button_text_color": "#FFFFFF",
+            "card_background": "",
+            "card_border_color": "",
+            "tile_background": "",
+            "thumbnail_background": "",
+            "input_background": ""
+          }
         }
       },
       "block_order": [
@@ -47,7 +71,8 @@
         "b79821f0-2042-4c25-8a13-b95da3079520",
         "8e7e69eb-e149-466a-b591-af976db81ba4",
         "225ad4ca-9454-494b-89a6-f8902c1991d6",
-        "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8"
+        "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8",
+        "b2b_wishlist_project_planner_wishlist_pdp_ne3YPF"
       ],
       "settings": {
         "media_thumbnail": "vertical",
