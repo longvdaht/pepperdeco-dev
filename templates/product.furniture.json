@@ -86,14 +86,14 @@
         "b2b_wishlist_project_planner_wishlist_collection_icon_DJfqaz": {
           "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_collection_icon/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
           "settings": {
-            "design": "v2",
+            "design": "classic",
             "placement": "overlay",
             "alignment": "right",
             "overlay_position": "top-right",
             "overlay_offset": 8,
             "icon_style": "bookmark",
             "custom_icon_svg": "",
-            "icon_size": 20,
+            "icon_size": 24,
             "icon_color": "#121212",
             "icon_hover_color": "#666666",
             "show_icon_background": false,
