@@ -86,7 +86,7 @@
         "b2b_wishlist_project_planner_wishlist_pdp_EewkrG": {
           "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_pdp/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
           "settings": {
-            "design": "classic",
+            "design": "v2",
             "button_text": "ADD TO PROJECT",
             "button_display": "icon_text",
             "button_icon": "IconBookmark",

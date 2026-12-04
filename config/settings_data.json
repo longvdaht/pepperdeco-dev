@@ -257,6 +257,13 @@
               "image": "shopify://shop_images/fabric_swatch-madeline_cornflower_720.png"
             }
           },
+          "image_RQfbLV": {
+            "type": "image",
+            "settings": {
+              "parent_title": "",
+              "child_title": ""
+            }
+          },
           "image_CkjHWg": {
             "type": "image",
             "settings": {
@@ -314,6 +321,7 @@
           "image_LKUbhd",
           "image_Vaahw8",
           "image_zyxtz9",
+          "image_RQfbLV",
           "image_CkjHWg",
           "image_dJhnBe",
           "image_mjwgxA",
