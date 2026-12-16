@@ -268,8 +268,7 @@
             "type": "image",
             "settings": {
               "parent_title": "Giftables",
-              "child_title": "",
-              "image": "shopify://shop_images/nav-giftables-pouch-quinn-illustrated-400.png"
+              "child_title": ""
             }
           },
           "image_CkjHWg": {
@@ -415,11 +414,6 @@
     },
     "content_for_index": [],
     "blocks": {
-      "855628211100114053": {
-        "type": "shopify://apps/klaviyo-email-marketing-sms/blocks/klaviyo-onsite-embed/2632fe16-c075-4321-a88b-50b567f42507",
-        "disabled": false,
-        "settings": {}
-      },
       "16339721453b2139fe": {
         "type": "shopify://apps/okendo/blocks/theme-settings/bb689e69-ea70-4661-8fb7-ad24a2e23c29",
         "disabled": false,
@@ -427,17 +421,37 @@
           "show_preview_data": false
         }
       },
-      "9431864395560886015": {
-        "type": "shopify://apps/polar-analytics/blocks/polar-tracker/019c2e93-19fa-7dab-8368-903d1c54902c",
+      "13404945217663073764": {
+        "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_app/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
         "disabled": false,
         "settings": {
-          "debug_mode": false
+          "text_wishlist": "Wishlist",
+          "text_wishlist_plural": "Wishlists",
+          "text_subgroup": "Subgroup",
+          "text_subgroup_plural": "Subgroups",
+          "login_prompt_title": "Save to wishlist",
+          "login_prompt_message": "Please log in to your account to save products to a wishlist.",
+          "login_prompt_button": "Log in",
+          "guest_favorites": false,
+          "text_favorites": "Favorites",
+          "link_to_product": true,
+          "open_product_new_tab": true,
+          "quote_only_hide_on_product": false,
+          "quote_only_price_selectors": "",
+          "quote_only_buy_selectors": "",
+          "v2_text_color": "#111111",
+          "v2_card_background": "#FBF6EF",
+          "v2_card_border_color": "#E7DFD3",
+          "v2_tile_background": "#F6EFE7",
+          "v2_thumbnail_background": "#F0E8DC",
+          "v2_input_background": "#FFFEF9",
+          "v2_panel_background": "#FBF6EF",
+          "v2_primary_button_background": "#111111",
+          "v2_primary_button_text_color": "#FFFFFF",
+          "v2_action_button_background": "#FFFFFF",
+          "v2_action_button_text_color": "#111111",
+          "v2_action_button_border_color": "#D9D2C7"
         }
-      },
-      "2200952712151285029": {
-        "type": "shopify://apps/microsoft-clarity/blocks/brandAgents_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
-        "disabled": false,
-        "settings": {}
       }
     }
   },
