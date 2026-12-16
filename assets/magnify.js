@@ -1,51 +1,316 @@
-// create a container and set the full-size image as its background
-function createOverlay(image) {
+// Desktop (> 640px): click-to-zoom. The magnifier icon on the main image (the
+// same one mobile uses), or a click on the image itself, turns zoom on; while
+// it is on, the image follows the cursor (the old hover zoom). Clicking the
+// zoomed image, the minus icon or pressing Esc turns it off. Zoom also turns
+// off by itself whenever the image on screen changes - a slide change, or an
+// option (trim, piping, welt, mount...) that swaps the render - but not for an
+// option that leaves the image alone (width, length...).
+// Mobile (<= 640px) keeps the PinchZoom flow further down.
+const DESKTOP_ZOOM_QUERY = '(min-width: 641px)';
+const ZOOM_SLIDER_SELECTOR = '.main-images-slider.enable-zoom';
+const ZOOMABLE_IMAGE_SELECTOR = '.image-magnify-hover, .overlay-image';
+
+let desktopZoomRatio = 2;
+let activeOverlay = null;
+let activeOverlayImage = null;
+
+function isDesktopZoom() {
+  return window.matchMedia(DESKTOP_ZOOM_QUERY).matches;
+}
+
+// create a container and set the full-size image as its background.
+// requireHover: a hover-triggered overlay that finishes loading after the
+// cursor has already left the image would otherwise stay stuck on screen.
+function createOverlay(image, requireHover = false) {
   const overlayImage = document.createElement('img');
-  overlayImage.setAttribute('src', `${image.src}`);
-  overlay = document.createElement('div');
+  let src = image.src;
   if (image.classList.contains('overlay-image') && !image.classList.contains('image-magnify-hover')) {
-    const imageSrc = document.querySelector('.overlay-image-zoom img').src;
-    overlayImage.setAttribute('src', `${imageSrc}`);
+    const zoomSource = document.querySelector('.overlay-image-zoom img');
+    if (zoomSource?.src) src = zoomSource.src;
   }
-  
-  prepareOverlay(overlay, overlayImage);
+
+  const overlay = document.createElement('div');
+  prepareOverlay(overlay, src);
 
   image.style.opacity = '50%';
 
   overlayImage.onload = () => {
+    image.style.opacity = '100%';
+    if (activeOverlay !== overlay || !image.isConnected) return;
+    if (requireHover && !image.matches(':hover')) {
+      activeOverlay = null;
+      activeOverlayImage = null;
+      return;
+    }
     image.parentElement.insertBefore(overlay, image);
+  };
+  overlayImage.onerror = () => {
     image.style.opacity = '100%';
   };
+  overlayImage.setAttribute('src', src);
 
   return overlay;
 }
 
-function prepareOverlay(container, image) {
+function prepareOverlay(container, src) {
   container.setAttribute('class', 'image-magnify-full-size');
   container.setAttribute('aria-hidden', 'true');
-  container.style.backgroundImage = `url('${image.src}')`;
+  container.style.backgroundImage = `url('${src}')`;
   container.style.backgroundColor = 'var(--gradient-background)';
 }
 
+// Without an event (zoom turned on from the icon) the zoom opens on the centre.
 function moveWithHover(image, event, zoomRatio) {
-  // calculate mouse position
-  const ratio = image.height / image.width;
-  const container = event.target.getBoundingClientRect();
-  const xPosition = event.clientX - container.left;
-  const yPosition = event.clientY - container.top;
-  const xPercent = `${xPosition / (image.clientWidth / 100)}%`;
-  const yPercent = `${yPosition / ((image.clientWidth * ratio) / 100)}%`;
+  if (!activeOverlay) return;
+  const rect = image.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
 
-  // determine what to show in the frame
-  overlay.style.backgroundPosition = `${xPercent} ${yPercent}`;
-  overlay.style.backgroundSize = `${image.width * zoomRatio}px`;
+  let xPercent = 50;
+  let yPercent = 50;
+  if (event) {
+    xPercent = Math.min(Math.max(((event.clientX - rect.left) / rect.width) * 100, 0), 100);
+    yPercent = Math.min(Math.max(((event.clientY - rect.top) / rect.height) * 100, 0), 100);
+  }
+
+  activeOverlay.style.backgroundPosition = `${xPercent}% ${yPercent}%`;
+  activeOverlay.style.backgroundSize = `${rect.width * zoomRatio}px`;
 }
 
-function magnify(image, zoomRatio, isOverlay) {
-  const overlay = createOverlay(image, isOverlay);
-  overlay.onclick = () => overlay.remove();
-  overlay.onmousemove = (event) => moveWithHover(image, event, zoomRatio);
-  overlay.onmouseleave = () => overlay.remove();
+function removeDesktopOverlay() {
+  if (activeOverlay) activeOverlay.remove();
+  if (activeOverlayImage) activeOverlayImage.style.opacity = '100%';
+  activeOverlay = null;
+  activeOverlayImage = null;
+}
+
+function showDesktopZoom(image, event, requireHover) {
+  removeDesktopOverlay();
+  const overlay = createOverlay(image, requireHover);
+  activeOverlay = overlay;
+  activeOverlayImage = image;
+  overlay.addEventListener('mousemove', (e) => moveWithHover(image, e, desktopZoomRatio));
+  overlay.addEventListener('mouseleave', () => {
+    if (activeOverlay === overlay) removeDesktopOverlay();
+  });
+  moveWithHover(image, event, desktopZoomRatio);
+}
+
+function updateZoomButtons(slider, zoomed) {
+  slider.querySelectorAll('.zoom-wrapper .zoom-in').forEach((button) => button.classList.toggle('hidden', zoomed));
+  slider.querySelectorAll('.zoom-wrapper .zoom-out').forEach((button) => button.classList.toggle('hidden', !zoomed));
+}
+
+// The slide the main slider is showing: the visible one whose left edge sits
+// nearest the scroll position. Hidden slides (other trims, other variants)
+// have no width and are skipped.
+function getActiveSlide(slider) {
+  const list = slider.querySelector('ul');
+  if (!list) return null;
+  let activeSlide = null;
+  let bestDistance = Infinity;
+  Array.from(list.children).forEach((slide) => {
+    if (!slide.offsetWidth) return;
+    const distance = Math.abs(slide.offsetLeft - list.scrollLeft);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      activeSlide = slide;
+    }
+  });
+  return activeSlide;
+}
+
+// The image a zoom on this slide shows: a composed trim/piping/welt render
+// laid over the base image when there is one, the slide's own image otherwise.
+function getZoomTarget(slide) {
+  if (!slide) return null;
+  const overlays = slide.querySelectorAll('.overlay-image');
+  if (overlays.length) return overlays[overlays.length - 1];
+  return slide.querySelector('.image-magnify-hover');
+}
+
+function getZoomSignature(slider) {
+  const slide = getActiveSlide(slider);
+  const target = getZoomTarget(slide);
+  return { slide, target, src: target ? target.getAttribute('src') : null };
+}
+
+function isSameSignature(a, b) {
+  return !!a && !!b && a.slide === b.slide && a.target === b.target && a.src === b.src;
+}
+
+function zoomInDesktop(slider, image, event) {
+  if (!image) return;
+  slider.classList.add('is-desktop-zoomed');
+  updateZoomButtons(slider, true);
+  showDesktopZoom(image, event, false);
+  slider.desktopZoomSignature = getZoomSignature(slider);
+}
+
+// Called with no slider (or a slider that isn't the zoomable main one, e.g. the
+// thumbnail strip) it resets every zoomable slider on the page.
+function resetDesktopZoom(scope) {
+  const sliders = scope && scope.matches && scope.matches(ZOOM_SLIDER_SELECTOR)
+    ? [scope]
+    : document.querySelectorAll(ZOOM_SLIDER_SELECTOR);
+
+  sliders.forEach((slider) => {
+    if (activeOverlay && slider.contains(activeOverlayImage)) removeDesktopOverlay();
+    slider.querySelectorAll('.image-magnify-full-size').forEach((overlay) => overlay.remove());
+    if (!slider.classList.contains('is-desktop-zoomed')) return;
+    slider.classList.remove('is-desktop-zoomed');
+    slider.desktopZoomSignature = null;
+    updateZoomButtons(slider, false);
+  });
+}
+
+// A video can't be zoomed, so the zoom icon is hidden while a video slide is
+// showing (`.is-video-active .zoom-wrapper` in section-main-product.css).
+function updateVideoSlideState(slider) {
+  const slide = getActiveSlide(slider);
+  const isVideo = !!slide && (slide.classList.contains('product__media-item-video') || !!slide.querySelector('video'));
+  slider.classList.toggle('is-video-active', isVideo);
+}
+
+// The slide on screen may have changed: refresh the video state, and when zoom
+// is on, compare what the slider shows now with what it showed when zoom was
+// turned on.
+function checkDesktopZoomTarget(slider) {
+  if (slider.desktopZoomCheck) return;
+  slider.desktopZoomCheck = requestAnimationFrame(() => {
+    slider.desktopZoomCheck = null;
+    updateVideoSlideState(slider);
+    if (!slider.classList.contains('is-desktop-zoomed')) return;
+    if (!isSameSignature(slider.desktopZoomSignature, getZoomSignature(slider))) {
+      resetDesktopZoom(slider);
+    }
+  });
+}
+
+// Our own magnifier overlay coming and going isn't an image change.
+function isZoomOwnMutation(mutation) {
+  if (mutation.type !== 'childList') return false;
+  return [...mutation.addedNodes, ...mutation.removedNodes].every(
+    (node) => node.nodeType === 1 && node.classList.contains('image-magnify-full-size')
+  );
+}
+
+// Slide changes arrive as scrolls of the list (arrows, dots, thumbnails,
+// variant/trim pickers); option renders arrive as DOM changes inside it
+// (composed overlays added/removed, slides shown/hidden, src swaps).
+function bindDesktopZoomSlider(slider) {
+  if (slider.desktopZoomBound) return;
+  const list = slider.querySelector('ul');
+  if (!list) return;
+  slider.desktopZoomBound = true;
+
+  list.addEventListener('scroll', () => checkDesktopZoomTarget(slider), { passive: true });
+
+  new MutationObserver((mutations) => {
+    if (mutations.every(isZoomOwnMutation)) return;
+    checkDesktopZoomTarget(slider);
+  }).observe(list, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['src', 'srcset', 'class'],
+  });
+}
+
+function handleMobileZoomButton(slider, isZoomIn) {
+  const zoomInBtn = slider.querySelector('.zoom-in');
+  const zoomOutBtn = slider.querySelector('.zoom-out');
+  const activeSlide = getCurrentSlide(slider);
+  if (!activeSlide) return;
+  const activeImage = activeSlide.querySelector('.base-image') || activeSlide.querySelector('.image-magnify-hover');
+  if (!activeImage) return;
+  const activeEl = activeImage.parentElement;
+
+  const pz = activeEl.pzInstance;
+  if (!pz) return;
+
+  if (isZoomIn) {
+    const rect = pz.el.getBoundingClientRect();
+    const center = {
+      x: rect.width / 2,
+      y: rect.height / 2
+    };
+    pz.scaleTo(2, center);
+    pz.update();
+
+    zoomOutBtn?.classList.remove('hidden');
+    zoomInBtn?.classList.add('hidden');
+    activeEl.parentElement.style.pointerEvents = 'auto';
+  } else {
+    pz.scaleTo(1, { x: 0, y: 0 });
+    pz.offset = { x: 0, y: 0 };
+    pz.update();
+
+    zoomOutBtn?.classList.add('hidden');
+    zoomInBtn?.classList.remove('hidden');
+    activeEl.parentElement.style.pointerEvents = 'none';
+  }
+  slider.initPages();
+}
+
+// Bound once on the document, so handlers survive every enableZoomOnHover()
+// re-run and every slide/overlay the option pickers rebuild.
+function bindZoomControls() {
+  if (window.__zoomControlsBound) return;
+  window.__zoomControlsBound = true;
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.zoom-wrapper .zoom-btn');
+    if (button) {
+      const slider = button.closest(ZOOM_SLIDER_SELECTOR);
+      if (!slider) return;
+      event.preventDefault();
+      const isZoomIn = button.classList.contains('zoom-in');
+      if (!isDesktopZoom()) {
+        handleMobileZoomButton(slider, isZoomIn);
+      } else if (isZoomIn) {
+        zoomInDesktop(slider, getZoomTarget(getActiveSlide(slider)), null);
+      } else {
+        resetDesktopZoom(slider);
+      }
+      return;
+    }
+
+    if (!isDesktopZoom()) return;
+
+    const zoomedView = event.target.closest('.image-magnify-full-size');
+    if (zoomedView) {
+      const slider = zoomedView.closest(ZOOM_SLIDER_SELECTOR);
+      if (slider) resetDesktopZoom(slider);
+      return;
+    }
+
+    const image = event.target.closest(ZOOMABLE_IMAGE_SELECTOR);
+    if (!image) return;
+    const slider = image.closest(ZOOM_SLIDER_SELECTOR);
+    if (!slider) return;
+    if (slider.classList.contains('is-desktop-zoomed')) {
+      resetDesktopZoom(slider);
+    } else {
+      zoomInDesktop(slider, image, event);
+    }
+  });
+
+  // Hover zoom, only while zoom is on.
+  document.addEventListener('mouseover', (event) => {
+    if (!isDesktopZoom()) return;
+    const image = event.target.closest?.(ZOOMABLE_IMAGE_SELECTOR);
+    if (!image) return;
+    const slider = image.closest(ZOOM_SLIDER_SELECTOR);
+    if (!slider || !slider.classList.contains('is-desktop-zoomed')) return;
+    if (activeOverlay && activeOverlayImage === image) return;
+    showDesktopZoom(image, event, true);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.querySelector(`${ZOOM_SLIDER_SELECTOR}.is-desktop-zoomed`)) {
+      resetDesktopZoom();
+    }
+  });
 }
 
 // PinchZoom binds update() to window resize and to every image inside the
@@ -75,12 +340,34 @@ function retireDetachedPinchZooms() {
   });
 }
 
-function enableZoomOnHover(zoomRatio) {
+function destroyZoom(image) {
+  const pzContainer = image.closest('.pinch-zoom-container');
+  if (pzContainer) {
+    const parent = pzContainer.parentElement;
+    while (pzContainer.firstChild) {
+      parent.insertBefore(pzContainer.firstChild, pzContainer);
+    }
+    pzContainer.remove();
+  }
+
+  const el = image.parentElement;
+  if (el?.pzInstance) {
+    retirePinchZoom(el.pzInstance);
+    el.pzInstance = null;
+  }
+
+  image.onmouseover = null;
+}
+
+function enableZoomOnHover(zoomRatio = 2) {
+  desktopZoomRatio = zoomRatio;
+  bindZoomControls();
+
   const images = document.querySelectorAll('.enable-zoom .image-magnify-hover');
   retireDetachedPinchZooms();
   images.forEach((image) => {
     destroyZoom(image);
-    
+
     const parentSliderComponent = image.parentElement.parentElement.parentElement.parentElement;
 
     if (window.matchMedia('(max-width: 640px)').matches && parentSliderComponent.classList.contains('enable-zoom') && !image.classList.contains('base-image')) {
@@ -104,105 +391,16 @@ function enableZoomOnHover(zoomRatio) {
           container.style.pointerEvents = 'auto';
         }
       });
-    } else {
-      image.onmouseover = (event) => {
-        magnify(image, zoomRatio);
-        moveWithHover(image, event, zoomRatio);
-      };
     }
   });
 
-function destroyZoom(image) {
-  const pzContainer = image.closest('.pinch-zoom-container');
-  if (pzContainer) {
-    const parent = pzContainer.parentElement;
-    while (pzContainer.firstChild) {
-      parent.insertBefore(pzContainer.firstChild, pzContainer);
-    }
-    pzContainer.remove();
-  }
+  document.querySelectorAll(ZOOM_SLIDER_SELECTOR).forEach((slider) => {
+    bindDesktopZoomSlider(slider);
+    checkDesktopZoomTarget(slider);
+  });
 
-  const el = image.parentElement;
-  if (el?.pzInstance) {
-    retirePinchZoom(el.pzInstance);
-    el.pzInstance = null;
-  }
-
-  image.onmouseover = null;
-}
-
-  // const imageBases = document.querySelectorAll('.main-images-slider.enable-zoom .base-image');
-  // if (imageBases.length) {
-  //   imageBases.forEach((base) => {
-  //     const el = base.parentElement;
-  //     new PinchZoom.default(el, {
-  //       minZoom: 1
-  //     });
-  //   });
-  // }
-
-  const imagesOverlay = document.querySelectorAll('.enable-zoom .overlay-image'); 
-  if (imagesOverlay.length) {
-    imagesOverlay.forEach((overlay) => {
-      overlay.onmouseover = (event) => {
-        magnify(overlay, zoomRatio, true);
-        moveWithHover(overlay, event, zoomRatio);
-      };
-    })
-  }
-  
-  
-  const zoomIn = document.querySelector('.main-images-slider.enable-zoom .zoom-in');
-  const zoomOut = document.querySelector('.main-images-slider.enable-zoom .zoom-out');
-  if (zoomIn) {
-    zoomIn.addEventListener('click', () => {
-      const slider = document.querySelector('.main-images-slider.enable-zoom');
-      const activeSlide = getCurrentSlide(slider);
-      const activeEl = activeSlide.querySelector('.base-image')
-        ? activeSlide.querySelector('.base-image').parentElement
-        : activeSlide.querySelector('.image-magnify-hover').parentElement;
-
-      const pz = activeEl.pzInstance;
-      if (pz) {
-        const rect = pz.el.getBoundingClientRect();
-        const center = {
-          x: rect.width / 2,
-          y: rect.height / 2
-        };
-        const targetZoom = 2;
-        pz.scaleTo(targetZoom, center);
-        pz.update();
-
-        zoomOut.classList.remove('hidden');
-        zoomIn.classList.add('hidden');
-        activeEl.parentElement.style.pointerEvents = 'auto';
-        slider.initPages();
-      }
-    });
-  }
-
-  if (zoomOut) {
-    zoomOut.addEventListener('click', () => {
-      const slider = document.querySelector('.main-images-slider.enable-zoom');
-      const activeSlide = getCurrentSlide(slider);
-      const activeEl = activeSlide.querySelector('.base-image')
-        ? activeSlide.querySelector('.base-image').parentElement
-        : activeSlide.querySelector('.image-magnify-hover').parentElement;
-
-      const pz = activeEl.pzInstance;
-      if (pz) {
-        const targetZoom = 1;
-        pz.scaleTo(targetZoom, { x: 0, y: 0 });
-        pz.offset = { x: 0, y: 0 };
-        pz.update();
-
-        zoomOut.classList.add('hidden');
-        zoomIn.classList.remove('hidden');
-        activeEl.parentElement.style.pointerEvents = 'none';
-        slider.initPages();
-      }
-    });
-  }
+  // Crossed into the mobile layout: drop any desktop zoom left behind.
+  if (!isDesktopZoom()) resetDesktopZoom();
 }
 
 function zoomIn(pzInstance, step = 0.5) {
@@ -287,4 +485,3 @@ document.addEventListener("DOMContentLoaded", function() {
   window.addEventListener('resize', handleResize);
   window.addEventListener('orientationchange', handleResize);
 });
-  

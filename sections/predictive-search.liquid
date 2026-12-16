@@ -167,7 +167,7 @@
             </h2>
             <ul
               id="predictive-search-results-products-list"
-              class="predictive-search__results-list list-unstyled"
+              class="predictive-search__results-list list-unstyled{% if settings.show_type_in_title_search_header %} search-list-title-type-inline{% endif %}"
               role="group"
               aria-labelledby="predictive-search-products"
             >
@@ -194,7 +194,8 @@
                       section_id: section.id,
                       show_product_type: false,
                       show_price: true,
-                      show_color_switch_option: true
+                      show_color_switch_option: true,
+                      show_type_in_title: settings.show_type_in_title_search_header
                   %}
                 {% endunless %}
               {%- endfor -%}

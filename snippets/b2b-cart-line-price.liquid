@@ -46,6 +46,11 @@
       assign hide_trade_info = true
     endif
 
+    # Gift cards have fixed face-value prices in the trade catalogs, no trade discount
+    if item.product.gift_card?
+      assign hide_trade_info = true
+    endif
+
     # Get company and trade tier
     assign company = customer.current_company
     assign trade_tier = company.metafields.custom.trade_tier.value
@@ -81,6 +86,11 @@
     assign total_compare_price = compare_at | times: item.quantity
   -%}
 
+  {%- capture promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+  {%- if promo_mode != blank -%}
+    {%- assign hide_trade_info = true -%}
+  {%- endif -%}
+
   {%- if is_sample or hide_trade_info -%}
     {%- comment -%} Excluded from trade pricing — render like a regular line item {%- endcomment -%}
     <p class="cart-product-price">
@@ -108,12 +118,12 @@
     <div class="b2b-cart-pricing cart-product-price">
       <div class="b2b-cart-pricing__row b2b-cart-pricing__original">
         <span class="b2b-cart-pricing__value b2b-cart-pricing__value--strikethrough">
-          <s>{{ original_unit_price | money_without_trailing_zeros }}</s>
+          <s>{{ original_line_price | money_without_trailing_zeros }}</s>
         </span>
       </div>
       <div class="b2b-cart-pricing__row b2b-cart-pricing__trade">
         <span class="b2b-cart-pricing__value b2b-cart-pricing__value--trade">
-          {{ item.final_price | money_without_trailing_zeros }}
+          {{ item.final_line_price | money_without_trailing_zeros }}
         </span>
       </div>
     </div>

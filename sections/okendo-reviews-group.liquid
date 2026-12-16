@@ -1,0 +1,54 @@
+<div class="section-outer section-app section-color-{{ section.settings.color_scheme }}">
+  <div class="{% if section.settings.include_margins %}page-width{% endif %}{% if section.settings.padded %} page-width-narrow{% endif %}">
+    {% render 'okendo-reviews-group', product: product, group_id: section.settings.group_id, widget: 'reviews_widget' %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Okendo Reviews - Group",
+  "tag": "section",
+  "class": "spaced-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "group_id",
+      "label": "Okendo group ID",
+      "info": "Shows reviews of the whole group. Leave blank to show only this product's reviews."
+    },
+    {
+      "type": "checkbox",
+      "id": "include_margins",
+      "default": true,
+      "label": "Make section margins the same as theme"
+    },
+    {
+      "type": "checkbox",
+      "id": "padded",
+      "label": "Add extra mobile and desktop padding",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        {
+          "value": "background-primary",
+          "label": "Primary"
+        },
+        {
+          "value": "background-secondary",
+          "label": "Secondary"
+        }
+      ],
+      "default": "background-primary"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Okendo Reviews - Group"
+    }
+  ]
+}
+{% endschema %}

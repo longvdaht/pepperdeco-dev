@@ -1,0 +1,40 @@
+{%- comment -%}
+  VideoObject JSON-LD for one product video.
+  Rendered from the main media slider in sections/main-product*.liquid, right after the <video> tag.
+  Usage: {% render 'video-schema', media: media, video_source: video_source %}
+{%- endcomment -%}
+{%- if media and video_source -%}
+  {%- assign total = media.duration | divided_by: 1000 -%}
+  {%- assign mins = total | divided_by: 60 -%}
+  {%- assign secs = total | modulo: 60 -%}
+  {%- assign video_name = product.metafields.pepper.type.value | default: product.type | strip -%}
+  {%- if video_name == blank -%}
+    {%- assign video_name = product.title -%}
+  {%- endif -%}
+  {%- capture desc -%}Product video showing the {{ video_name }} on the {{ shop.name }} product page for the {{ product.title }} {{ video_name }}.{%- endcapture -%}
+  {%- assign content_url = video_source.url -%}
+  {%- if content_url contains 'https:' -%}{%- else -%}{%- assign content_url = content_url | prepend: 'https:' -%}{%- endif -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "name": {{ video_name | json }},
+      "description": {{ desc | json }},
+      "thumbnailUrl": [{{ media.preview_image | image_url: width: 1280 | prepend: 'https:' | json }}],
+      "uploadDate": {{ product.created_at | date: '%Y-%m-%d' | json }},
+      "duration": "PT{% if mins > 0 %}{{ mins }}M{% endif %}{{ secs }}S",
+      "contentUrl": {{ content_url | json }},
+      "encodingFormat": {{ video_source.mime_type | default: 'video/mp4' | json }},
+      "isFamilyFriendly": true,
+      "publisher": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }},
+        "url": {{ shop.url | json }}
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ canonical_url | json }}
+      }
+    }
+  </script>
+{%- endif -%}

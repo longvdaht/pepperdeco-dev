@@ -1,3 +1,78 @@
+/* Moved here from section-simple.css, which is where these About page rules
+   used to live. They stay at the top of the file: the About page opens with a
+   `simple` section, so section-simple.css was loaded first and these lost to
+   anything of matching specificity below. */
+@media screen and (max-width: 40em) {
+    .template-page-about .section-image-columns .section-heading {
+        font-size: 16px;
+    }
+
+    .template-page-about .section-image-columns .section-subheading.intro {
+        font-size: 12px;
+    }
+
+    .template-page-about .section-image-columns .grid__item {
+      padding: 3rem 1.2rem;
+        /* padding-left: 1.2rem; */
+        /* padding-right: 1.2rem; */
+      
+    }
+}
+
+.template-page-about .section-image-columns .section-heading-outer {
+    margin-bottom: 4rem;
+}
+
+.template-page-about .section-image-columns .section-heading {
+    font-size: 2.4rem;
+    line-height: 1.1;
+    font-weight: var(--font-body-light);
+    letter-spacing: var(--font-heading-spacing);
+    font-family: var(--font-secondary);
+    text-transform: capitalize;
+    padding: 0;
+    margin: 0 0 1.6rem;
+}
+
+.template-page-about .section-image-columns .section-subheading.intro {
+    font-family: var(--font-body-family);
+    font-size: 1.2rem;
+    font-weight: var(--font-body-weight);
+    letter-spacing: var(--font-body-spacing);
+    line-height: 1.625;
+    text-transform: uppercase;
+}
+
+.template-page-about .section-image-columns .rte p {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 150%;
+    letter-spacing: var(--font-heading-spacing);
+    text-align: center;
+    vertical-align: middle;
+    color: var(--color-black-button);
+}
+
+.template-page-about .section-image-columns.image-columns-not-with .grid__item .h6 {
+    font-size: 1rem;
+  color: rgb(var(--color-base-text));
+}
+
+@media(max-width: 767px) {
+    .template-page-about .section-image-columns.section-image-columns-full-w ul.column-grid.grid.grid {
+        grid-template-columns: 1fr 2fr 1fr;
+    } 
+     
+    .template-page-about .section-image-columns-full-w .column-grid .grid__item .media.media--contain {
+       height: 100%;
+    }
+    .template-page-about .section-image-columns .column-grid .grid__item .media.media--contain > img {
+       height: 100%;
+       width: 100%;
+       object-fit: cover;
+    }
+}
+
 .template-index .section-image-columns .section-heading-outer {
     margin-block-end: 3rem;
 }
@@ -41,6 +116,14 @@
 
 .template-page-about .section-simple + .image-columns .section-image-columns .grid__item {
     padding: 3rem 1.2rem;
+}
+
+.template-page-about .spaced-section .section-outer {
+    padding: 4.8rem 1.6rem;
+}
+
+.template-page-about .spaced-section .section-outer.section-image-columns {
+    padding-bottom: 0;
 }
 
 .template-page-reviews .section-image-columns .grid__item {
@@ -239,4 +322,108 @@
     .template-page-about .section-image-columns .column-grid.grid.desktop-one-quarter {
         gap: 4rem;
     }
+
+    .template-page-about .section-image-columns .section-heading {
+        font-size: 32px;
+    }
+
+    .template-page-about .section-image-columns .section-heading-outer .rte.page-width-narrow {
+        max-width: 63.8rem;
+    }
+
+    .template-page-about .section-image-columns .section-heading-outer {
+        margin-bottom: 8rem;
+    }
+
+    .template-page-about .spaced-section .section-outer.section-image-columns {
+        padding-top: 8rem;
+    }
+}
+
+/* The "Three" layout: the cards in a single row, separated by the gap and
+   nothing else. Unlike the one- and two-column rules further up it is not
+   scoped to a template, so it works wherever the section is used.
+
+   It runs on whichever breakpoint the merchant picked Three for - mobile_columns
+   below 40em, desktop_columns from 40em up - and the desktop half also asks for
+   the mobile one, so that setting Desktop to Three does not quietly retighten
+   every section already laid out three across.
+
+   Each card ends up as wide as its own image is at the row's height, which is
+   what makes the middle card wider than the two beside it in the design. The
+   row shares its width out in proportion to the image ratios, then each card
+   turns its share back into a height with the same ratio - so every card comes
+   out the same height, without one being given a height to begin with, and the
+   whole row scales with the page. `--image-aspect-ratio` comes from the
+   section (see image-columns.liquid); a card without an image falls back to a
+   square. */
+@media (max-width: 40em) {
+  .section-image-columns .column-grid.grid.grid.mobile-one-third {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.8rem;
+  }
+
+  .section-image-columns .column-grid.grid.grid.mobile-one-third > .grid__item {
+    /* Grow by the image's ratio from a zero base, so the shares are the ratios
+       themselves rather than the ratios plus whatever the content measures. */
+    flex: var(--image-aspect-ratio, 1) 1 0%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .section-image-columns .column-grid.grid.grid.mobile-one-third > .grid__item .media {
+    aspect-ratio: var(--image-aspect-ratio, 1);
+    height: auto;
+    margin: 0;
+    width: 100%;
+    /* The inline padding-bottom that an "adapt" aspect ratio writes on every
+       card is why these need !important; the one on max-width answers
+       `.template-index .section-image-columns .media`, which shrinks cards to
+       70% for the homepage grid. */
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* The box matches the image's own ratio, so this only matters for a card
+     whose ratio is missing and which is therefore not square. */
+  .section-image-columns .column-grid.grid.grid.mobile-one-third > .grid__item .media > img {
+    object-fit: cover;
+  }
+
+  /* The About page crops every card to the same 115:120 on mobile instead of
+     each image's own ratio. !important is needed to beat the inline value the
+     section writes on each card. */
+  .template-page-about .section-image-columns .column-grid.grid.grid.mobile-one-third > .grid__item {
+    --image-aspect-ratio: calc(115 / 120) !important;
+  }
+}
+
+@media (min-width: 40em) {
+  .section-image-columns .column-grid.grid.grid.mobile-one-third.desktop-one-third {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2.4rem;
+  }
+
+  .section-image-columns .column-grid.grid.grid.mobile-one-third.desktop-one-third > .grid__item {
+    flex: var(--image-aspect-ratio, 1) 1 0%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .section-image-columns .column-grid.grid.grid.mobile-one-third.desktop-one-third > .grid__item .media {
+    aspect-ratio: var(--image-aspect-ratio, 1);
+    height: auto;
+    margin: 0;
+    width: 100%;
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .section-image-columns .column-grid.grid.grid.mobile-one-third.desktop-one-third > .grid__item .media > img {
+    object-fit: cover;
+  }
 }

@@ -1,3 +1,5 @@
+{%- comment -%} Full product name as shown in the H1, used in quantity labels {%- endcomment -%}
+{%- assign product_full_title = product.title | append: ' ' | append: product.metafields.pepper.type.value | strip -%}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
 <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-rte.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -13,9 +15,7 @@
   <script src="{{ 'pinch-zoom.umd.js' | asset_url }}" defer="defer"></script>
   <script id="EnableZoomOnHover-main" src="{{ 'magnify.js' | asset_url }}" defer="defer"></script>
 {% endif %}
-<script>
-  var preorder_eta_pom_pom = {{ product.metafields.custom.pre_order_eta.value | json }};
-</script>
+{% render 'pre-order-eta-data', product: product %}
 
 {%- assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' -%}
 {%- if product.metafields.pepper.child_products.value != blank -%}
@@ -80,7 +80,7 @@
       {%- endfor -%}
     </div>
     <div class="grid__item mobile-one desktop-two-thirds product-media-wrapper product-media-{{ section.settings.media_thumbnail }}">
-      <a class="skip-to-content-link visually-hidden" href="#ProductInfo-{{ section.id }}">
+      <a class="skip-to-content-link visually-hidden visually-hidden--sr" href="#ProductInfo-{{ section.id }}">
         {{ 'accessibility.skip_to_product_info' | t }}
       </a>
       {%- if product.metafields.pepper.trim_images.value == blank -%}
@@ -285,6 +285,7 @@
                     >
                       <source data-src="{{ video_source.url }}">
                     </video>
+                    {% render 'video-schema', media: media, video_source: video_source %}
                   </div>
                 </div>
                 {% assign media_alt_text = media.alt | downcase %}
@@ -336,10 +337,10 @@
             {% endpaginate %}
           {% endif %}
         </ul>
-        {% if section.settings.enable_zoom_mobile %}
-          <div class="zoom-wrapper">
-            <button class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
-            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out' %}</button>
+        {% if section.settings.enable_zoom or section.settings.enable_zoom_mobile %}
+          <div class="zoom-wrapper{% if section.settings.enable_zoom_mobile %} zoom-wrapper--mobile{% endif %}{% if section.settings.enable_zoom %} zoom-wrapper--desktop{% endif %}">
+            <button type="button" class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
+            <button type="button" class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>
           </div>
         {% endif %}
         <div class="slider-dots no-js-hidden">
@@ -517,7 +518,7 @@
                                   inputmode="numeric"
                                   value=""
                                   min="18"
-                                  max="96"
+                                  max="106"
                                   data-round="0.125"
                                   form="product-form-{{ section.id }}"
                                 >
@@ -666,7 +667,7 @@
                         class="modal__close-button link button-unstyled focus-inset"
                         aria-label="{{ 'accessibility.close' | t }}"
                       >
-                        <i class="fas fa-xmark icon"></i>
+                        {%- render 'icon-close' -%}
                       </button>
                     </div>
                   </div>
@@ -686,11 +687,9 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %} visually-hidden{% endif %}"
                     name="minus"
+                    aria-label="{{ 'products.product.quantity.decrease' | t: product: product_full_title | escape }}"
                     type="button"
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
-                    </span>
                     <span class="minus"></span>
                   </button>
                   <input
@@ -708,11 +707,9 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %} visually-hidden{% endif %}"
                     name="plus"
+                    aria-label="{{ 'products.product.quantity.increase' | t: product: product_full_title | escape }}"
                     type="button"
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
-                    </span>
                     <span class="plus"></span>
                   </button>
                 </quantity-input>
@@ -740,10 +737,6 @@
                       >
                     {%- endif -%}
 
-                    {%- if section.settings.pompom_message != blank and section.settings.pompom_trims != blank -%}
-                      <input type="hidden" name="properties[_pre_order_eta_message]" value="{{ section.settings.pompom_message | escape }}">
-                      <input type="hidden" name="properties[_pre_order_eta_trims]" value="{{ section.settings.pompom_trims | escape }}">
-                    {%- endif -%}
 
                     {%- if customer and customer.b2b? -%}
                       {%- liquid
@@ -761,6 +754,8 @@
                         assign multiplier = 1.0 | minus: discount_decimal
                         assign original_price = product.selected_or_first_available_variant.price | times: 1.0 | divided_by: multiplier | round
                       -%}
+                      {%- capture b2b_promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+                      {%- if b2b_promo_mode == blank -%}
                       <input type="hidden" 
                              name="properties[Original Price]" 
                              id="b2b-original-price-input"
@@ -768,6 +763,7 @@
                       <input type="hidden" 
                               name="properties[Trade Discount]" 
                               value="{{ discount_percent }}%">
+                      {%- endif -%}
                     {%- endif -%}
                     <div class="product-form__buttons">
                       <button
@@ -855,6 +851,8 @@
               {%- render 'switch-option', type: 'color', block: block -%}
             {%- when 'switch_option_type' %}
               {%- render 'switch-option', type: 'type' -%}
+            {%- when 'switch_option_fabric_type' %}
+              {%- render 'switch-option', type: 'fabric_type', block: block -%}
             {%- when 'breadcrumbs' -%}
               {%- render 'multi-collection-breadcrumb', block: block -%}
           {%- endcase -%}
@@ -863,42 +861,6 @@
     </div>
   </div>
 </div>
-
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org/",
-    "@type": "Product",
-    "name": {{ product.title | json }},
-    "url": {{ shop.url | append: product.url | json }},
-    {%- if product.selected_or_first_available_variant.featured_media -%}
-      "image": [
-        {{ product.selected_or_first_available_variant.featured_media | image_url: width: product.selected_or_first_available_variant.featured_media.preview_image.width | prepend: "https:" | json }}
-      ],
-    {%- endif -%}
-    "description": {{ product.description | strip_html | json }},
-    {%- if product.selected_or_first_available_variant.sku != blank -%}
-      "sku": {{ product.selected_or_first_available_variant.sku | json }},
-    {%- endif -%}
-    "brand": {
-      "@type": "Thing",
-      "name": {{ product.vendor | json }}
-    },
-    "offers": [
-      {%- for variant in product.variants -%}
-        {
-          "@type" : "Offer",
-          {%- if variant.sku != blank -%}
-            "sku": {{ variant.sku | json }},
-          {%- endif -%}
-          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
-          "price" : {{ variant.price | divided_by: 100.00 | json }},
-          "priceCurrency" : {{ cart.currency.iso_code | json }},
-          "url" : {{ shop.url | append: variant.url | json }}
-        }{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ]
-  }
-</script>
 
 {% schema %}
 {
@@ -1083,6 +1045,11 @@
       "limit": 1
     },
     {
+      "type": "switch_option_fabric_type",
+      "name": "Switch Option Fabric Type",
+      "limit": 1
+    },
+    {
       "type": "breadcrumbs",
       "name": "Breadcrumbs",
       "limit": 1,
@@ -1228,22 +1195,6 @@
       "unit": "px",
       "label": "Padding bottom (mobile)",
       "default": 40
-    },
-    {
-      "type": "header",
-      "content": "Pre-Order Notice"
-    },
-    {
-      "type": "text",
-      "id": "pompom_message",
-      "label": "Message",
-      "info": "Displayed in cart when customer selects a trim from the list below. Leave blank to disable."
-    },
-    {
-      "type": "text",
-      "id": "pompom_trims",
-      "label": "Applied to trims",
-      "info": "Comma-separated. Example: Sky Velvet Band, Sage Band"
     }
   ]
 }

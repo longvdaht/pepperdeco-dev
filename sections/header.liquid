@@ -8,6 +8,10 @@
 <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
 
+{% if template contains 'blog' and current_tags %}
+  <meta name="robots" content="noindex, follow">
+{% endif %}
+
 <{% if section.settings.enable_sticky_header %}sticky-header{% else %}div{% endif %} class="header-wrapper{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}">
 <header>
   <div class="header__full">
@@ -442,43 +446,108 @@ customElements.define('sticky-header', StickyHeader);
 {% endjavascript %}
 
 <script type="application/ld+json">
-  {
-    "@context": "http://schema.org",
-    "@type": "Organization",
-    "name": {{ shop.name | json }},
-    {% if section.settings.logo %}
-      "logo": {{ section.settings.logo | image_url: width: section.settings.logo.width | prepend: "https:" | json }},
-    {% endif %}
-    "sameAs": [
-      {{ settings.social_twitter_link | json }},
-      {{ settings.social_facebook_link | json }},
-      {{ settings.social_pinterest_link | json }},
-      {{ settings.social_instagram_link | json }},
-      {{ settings.social_tumblr_link | json }},
-      {{ settings.social_snapchat_link | json }},
-      {{ settings.social_youtube_link | json }},
-      {{ settings.social_vimeo_link | json }}
-    ],
-    "url": {{ shop.url | append: page.url | json }}
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  "@id": {{ shop.url | append: '/#organization' | json }},
+  "name": {{ shop.name | json }},
+  "alternateName": "Pepper",
+  "url": {{ shop.url | json }},
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://pepper-home.com/cdn/shop/files/ph-logo.svg?v=1716951021"
+  },
+  "image": "https://pepper-home.com/cdn/shop/files/Frame_196.jpg?v=1791591286",
+  "description": "Pepper Home makes custom curtains, roman shades, furniture, wallpaper and decor to order. Each piece is sustainably made in the U.S. using globally sourced materials and delivered in weeks.",
+  "foundingDate": "2018",
+  "founder": [
+    {
+      "@type": "Person",
+      "name": "Erin Kelly Banta",
+      "jobTitle": "Co-Founder and CEO"
+    },
+    {
+      "@type": "Person",
+      "name": "Kelsey Brown",
+      "jobTitle": "Co-Founder and COO"
+    }
+  ],
+  "email": "hello@pepper-home.com",
+  "telephone": "+1-866-864-7143",
+  "contactPoint": [
+    {
+      "@type": "ContactPoint",
+      "contactType": "customer service",
+      "telephone": "+1-866-864-7143",
+      "email": "hello@pepper-home.com",
+      "areaServed": "US",
+      "availableLanguage": "English",
+      "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        "opens": "09:00:00-05:00",
+        "closes": "17:00:00-05:00"
+      }
+    },
+    {
+      "@type": "ContactPoint",
+      "contactType": "customer support",
+      "description": "Live chat on pepper-home.com, 7 days a week",
+      "url": "https://pepper-home.com/",
+      "areaServed": "US",
+      "availableLanguage": "English"
+    }
+  ],
+  "sameAs": [
+    "https://www.instagram.com/pepperhome/",
+    "https://www.pinterest.com/pepperhome/",
+    "https://www.facebook.com/pepperhomedecor"
+  ],
+  "knowsAbout": [
+    "Custom curtains and drapery",
+    "Roman shades",
+    "Woven wood shades",
+    "Cafe curtains",
+    "Valances and cornices",
+    "Custom shower curtains",
+    "Custom throw pillows",
+    "Custom upholstered furniture",
+    "Headboards and upholstered beds",
+    "Clay-coated wallpaper",
+    "Grasscloth wallpaper",
+    "Removable wallpaper",
+    "Fabric by the yard",
+    "Decorative trim and piping",
+    "Table linens",
+    "Window treatment measurement and installation",
+    "Nursery and kids room design",
+    "Interior design"
+  ],
+  "keywords": "custom curtains, custom drapes, roman shades, woven wood shades, cafe curtains, custom shower curtains, custom pillows, custom furniture, upholstered headboards, wallpaper, grasscloth wallpaper, fabric by the yard, made to order home decor, made in USA home decor"
+}
 </script>
 
-{%- if request.page_type == 'index' -%}
-  {% assign potential_action_target = shop.url | append: routes.search_url | append: "?q={search_term_string}" %}
-  <script type="application/ld+json">
-    {
-      "@context": "http://schema.org",
-      "@type": "WebSite",
-      "name": {{ shop.name | json }},
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {{ potential_action_target | json }},
-        "query-input": "required name=search_term_string"
-      },
-      "url": {{ shop.url | append: page.url | json }}
-    }
-  </script>
-{%- endif -%}
+{% assign curr_url = shop.url | append: request.path %}
+{%- case request.page_type -%}
+  {%- when 'index' -%}
+      {% assign potential_action_target = shop.url | append: routes.search_url | append: "?q={search_term_string}" %}
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": {{ shop.name | json }},
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {{ potential_action_target | json }},
+            "query-input": "required name=search_term_string"
+          },
+          "url": {{ curr_url | json }}
+        }
+      </script>
+    {%- when 'collection' -%}
+      {% render 'collection-seo-schema', collection: collection, url: curr_url %}
+
+{%- endcase -%}
 
 {% schema %}
 {

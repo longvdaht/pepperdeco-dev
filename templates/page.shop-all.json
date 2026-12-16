@@ -411,6 +411,15 @@
             "collection_url": "shopify://collections/custom-furniture-sectionals"
           }
         },
+        "collection_mKA9cj": {
+          "type": "collection",
+          "settings": {
+            "feature_image": "shopify://shop_images/shopall-page-ottoman-george.png",
+            "title": "OTTOMANS",
+            "subtitle": "Choose from our signature silhouettes",
+            "collection_url": "shopify://collections/custom-furniture-ottomans"
+          }
+        },
         "collection_RtLBHP": {
           "type": "collection",
           "settings": {
@@ -428,15 +437,6 @@
             "subtitle": "Choose from our signature silhouettes",
             "collection_url": "shopify://collections/custom-furniture-benches"
           }
-        },
-        "collection_mKA9cj": {
-          "type": "collection",
-          "settings": {
-            "feature_image": "shopify://shop_images/shopall-page-ottoman.png",
-            "title": "OTTOMANS",
-            "subtitle": "Choose from our signature silhouettes",
-            "collection_url": "shopify://collections/custom-furniture-ottomans"
-          }
         }
       },
       "block_order": [
@@ -446,9 +446,9 @@
         "collection_Upek3R",
         "collection_mhCfyB",
         "collection_hyBaqn",
+        "collection_mKA9cj",
         "collection_RtLBHP",
-        "collection_zpB3BB",
-        "collection_mKA9cj"
+        "collection_zpB3BB"
       ],
       "name": "Shop by categories",
       "settings": {

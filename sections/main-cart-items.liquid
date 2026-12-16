@@ -148,7 +148,7 @@
                   <div id="cart-product-{{ forloop.index }}" class="{% if item.properties['_hidden'] == 'true' %}hidden{% endif %}">
                     <div
                       id="cart-product-{{ item.id }}"
-                      class="cart-line-item{% if item.title contains 'Rush' or item.title contains 'Setup' or item.title contains 'Embroidery' or item.title == 'Monogramming fee' or item.title contains "Order Processing Fee" %} visually-hidden{% endif %}"
+                      class="cart-line-item{% if item.title contains 'Rush' or item.title contains 'Setup' or item.title contains 'Embroidery' or item.title == 'Monogramming fee' or item.title contains "Order Processing Fee" %} hidden{% endif %}"
                       {% comment %} class="cart-line-item" {% endcomment %}
                     >
                       <div class="cart-image-outer-wrapper">
@@ -174,7 +174,9 @@
                                   src="{{ item.properties._customized_image | replace: 'width=1500', 'width=200' }}"
                                   alt="{{ item.image.alt | escape }}"
                                   width="200"
-                                  height="{{ 200 | divided_by: item.image.aspect_ratio | ceil }}"
+                                  height="200"
+                                  crossorigin="anonymous"
+                                  onload="window.fitCartPreviewImage && window.fitCartPreviewImage(this)"
                                   loading="lazy"
                                 >
                               {% elsif item.properties._product_image != blank %}
@@ -214,82 +216,102 @@
                         {% comment %}theme-check-enable{% endcomment %}
                         {% assign property_size = item.properties | size %}
                         {%- assign rush = false -%}
+                        {% for p in item.properties %}
+                          {% if p.first contains 'Rush' %}
+                            {%- assign rush_product = p.last -%}
+                            {%- assign rush = true -%}
+                          {% endif %}
+                        {% endfor %}
                         {% if item.variant.available
                           and rush == false
                         %}
-                          <div class="cart-ship-estimate">
-                            {%- liquid
-                              assign trim_value = item.properties['Trim'] | downcase | strip
-                              assign trim_style_value = item.properties['Trim Style'] | downcase | strip
-                              assign has_trim_input = false
-                              if trim_value != blank or trim_style_value != blank
-                                assign has_trim_input = true
-                              endif
+                          {%- liquid
+                            capture pre_order_message
+                              render 'pre-order-eta', product: item.product, trim: item.properties['Trim'], trim_style: item.properties['Trim Style']
+                            endcapture
+                            assign pre_order_message = pre_order_message | strip
+                            capture pre_order_date
+                              render 'pre-order-eta', product: item.product, trim: item.properties['Trim'], trim_style: item.properties['Trim Style'], output: 'date'
+                            endcapture
+                            assign pre_order_date = pre_order_date | strip
+                            assign pom_pom_found = false
+                            if pre_order_message != blank
+                              assign pom_pom_found = true
+                            endif
+                          -%}
 
-                              assign pom_pom_found = false
-                              assign pom_pom_source_used = false
-
-                              assign settings_message = item.properties['_pre_order_eta_message']
-                              assign settings_trims_raw = item.properties['_pre_order_eta_trims']
-
-                              assign metafield_message = item.product.metafields.custom.pre_order_eta.value.text_pom_pom
-                              assign metafield_trims = item.product.metafields.custom.pre_order_eta.value.eta_option.value
-                            -%}
-
-                            {%- comment -%} ===== Source 1: Section settings — authoritative when present ===== {%- endcomment -%}
-                            {%- if settings_message != blank and settings_trims_raw != blank -%}
-                              {%- assign pom_pom_source_used = true -%}
-                              {%- if has_trim_input -%}
-                                {%- assign settings_trims = settings_trims_raw | split: ',' -%}
-                                {%- for trim in settings_trims -%}
-                                  {%- assign trim_clean = trim | downcase | strip -%}
-                                  {%- if trim_clean == trim_value or trim_clean == trim_style_value -%}
-                                    <p class="cart-pom-pom-message">{{ settings_message }}</p>
-                                    {%- assign pom_pom_found = true -%}
-                                    {%- break -%}
-                                  {%- endif -%}
-                                {%- endfor -%}
-                              {%- endif -%}
-                            {%- endif -%}
-
-                            {%- comment -%} ===== Source 2: Metafield — only if Source 1 was NOT configured ===== {%- endcomment -%}
-                            {%- if pom_pom_source_used == false and metafield_message != blank and metafield_trims != blank and has_trim_input -%}
-                              {%- for option in metafield_trims -%}
-                                {%- assign option_clean = option | downcase | strip -%}
-                                {%- if option_clean == trim_value or option_clean == trim_style_value -%}
-                                  <p class="cart-pom-pom-message">{{ metafield_message }}</p>
-                                  {%- assign pom_pom_found = true -%}
-                                  {%- break -%}
-                                {%- endif -%}
-                              {%- endfor -%}
-                            {%- endif -%}
-
-                            {%- comment -%} ===== Fallback: Embroidery / Sample / Estimated Ship Time ===== {%- endcomment -%}
+                          {%- comment -%} ===== Fallback: Embroidery / Sample / Estimated Ship Time ===== {%- endcomment -%}
+                          {%- capture ship_fallback -%}
                             {%- if pom_pom_found == false -%}
                               {%- if item.properties._Embroidery == 'true' -%}
+                                {%- comment -%} Editable in Settings > Custom data > Shop; same fields as snippets/pre-order-eta-data.liquid and the order confirmation email {%- endcomment -%}
                                 {%- if item.product.type == 'Pouch' -%}
-                                  Ships in 2 weeks
+                                  {{ shop.metafields.custom.embroidery_lead_time_pouch.value | default: 'Ships in 8 weeks' }}
                                 {%- elsif item.product.type == 'Throw Pillow' -%}
-                                  Ships in 21 days
+                                  {{ shop.metafields.custom.embroidery_lead_time_pillow.value | default: 'Ships in 8 weeks' }}
                                 {%- else -%}
                                   {{ item.product.metafields.global['Estimated-Ship-Time'] }}
                                 {%- endif -%}
-                              {%- elsif item.product.tags contains 'sample'
-                                        and item.product.selected_or_first_available_variant.inventory_management != nil
-                                        and item.product.selected_or_first_available_variant.inventory_management == 'shopify'
-                                        and item.quantity > item.product.selected_or_first_available_variant.inventory_quantity
-                                        or item.product.selected_or_first_available_variant.inventory_quantity <= 0
-                                        and item.product.selected_or_first_available_variant.inventory_policy == 'continue' -%}
-                                {{ 'sections.cart.preorder_eta' | t }}
                               {%- else -%}
-                                {{ item.product.metafields.global['Estimated-Ship-Time'] }}
+                                {%- comment -%} Swatch pre-order: flip at or below the shop metafield custom.swatch_preorder_threshold (shared with notifications/order-confirmation.html), or when the cart quantity exceeds stock {%- endcomment -%}
+                                {%- liquid
+                                  assign swatch_preorder = false
+                                  if item.product.tags contains 'sample' and item.variant.inventory_management == 'shopify'
+                                    assign swatch_preorder_threshold = shop.metafields.custom.swatch_preorder_threshold.value | default: 10 | plus: 0
+                                    assign swatch_remaining = item.variant.inventory_quantity | minus: item.quantity
+                                    if item.variant.inventory_quantity <= swatch_preorder_threshold or swatch_remaining < 0
+                                      assign swatch_preorder = true
+                                    endif
+                                  endif
+                                -%}
+                                {%- if swatch_preorder -%}
+                                  {{ 'sections.cart.preorder_eta' | t }}
+                                {%- elsif item.properties._color_matching != blank and item.product.template_suffix == 'wallpaper-minimum' 
+                                  or item.properties._color_matching != blank and item.product.template_suffix == 'wallpaper-panels'
+                                  or item.properties._color_matching != blank and item.product.template_suffix == 'wallpaper-grassc' 
+                                -%}
+                                  {%- comment -%} Color matching takes 4 weeks; same rule as snippets/pre-order-eta-data.liquid and the order confirmation email {%- endcomment -%}
+                                  {{ shop.metafields.custom.color_match_lead_time.value | default: 'Ships in 4 Weeks' }}
+                                {%- else -%}
+                                  {{ item.product.metafields.global['Estimated-Ship-Time'] }}
+                                {%- endif -%}
                               {%- endif -%}
+                            {%- endif -%}
+                          {%- endcapture -%}
+                          {%- liquid
+                            assign ship_fallback = ship_fallback | strip
+                            if pom_pom_found
+                              assign ship_estimate = pre_order_message | strip_html
+                            else
+                              assign ship_estimate = ship_fallback | strip_html
+                            endif
+
+                            # Fee lines don't get a ship message at checkout
+                            assign is_fee_line = false
+                            if item.title contains 'Rush' or item.title contains 'Setup' or item.title contains 'Embroidery' or item.title == 'Monogramming fee' or item.title contains 'Order Processing Fee' or item.properties['_hidden'] == 'true'
+                              assign is_fee_line = true
+                            endif
+                          -%}
+                          {%- comment -%} data-ship-estimate is copied to the visible "Estimated Shipping" property before checkout (syncShipEstimateProperties in assets/global.js) {%- endcomment -%}
+                          <div
+                            class="cart-ship-estimate"
+                            {% unless is_fee_line %}
+                              data-line-key="{{ item.key }}"
+                              data-ship-estimate="{{ ship_estimate | escape }}"
+                              data-pre-order-date="{% if pom_pom_found %}{{ pre_order_date | escape }}{% endif %}"
+                            {% endunless %}
+                          >
+                            {%- comment -%} ===== Pre-order ETA: product-level / trim-level metaobjects ===== {%- endcomment -%}
+                            {%- if pom_pom_found -%}
+                              <p class="cart-pom-pom-message">{{ pre_order_message }}</p>
+                            {%- else -%}
+                              {{ ship_fallback }}
                             {%- endif -%}
                           </div>
                         
                         {% elsif rush == true %}
                           <div class="cart-ship-estimate">
-                            {{ all_products[rush_product].title }}
+                            {{ 'sections.cart.rush_lead_time' | t }}
                           </div>
                         {% endif %}
                       </div>
@@ -370,7 +392,7 @@
                             {% if embroidered_key and embroidered_key != '' %} data-embroidery-key="{{ embroidered_key }}"{% endif %}
                             {% if rush_key and rush_key != '' %} data-rush-key="{{ rush_key }}"{% endif %}
                             {% if item.properties['Setup Fee'] or item.title == 'Monogramming fee' %}
-                              class="visually-hidden"
+                              class="hidden"
                             {% endif %}
                           >
                             <a
@@ -391,7 +413,7 @@
                           or item.product.type == 'Curtain'
                           or item.product.type == 'Shower Curtain'
                           or item.product.type == 'Cafe Curtain'
-                          or item.product.type == 'Sheer Curtain'
+                          or item.product.template_suffix == 'sheer-curtain'
                           or item.product.type contains 'Woven Wood'
                           or item.product.metafields.pepper.type.value contains 'Pillow'
                           or item.product.type == 'Roman Shade'
@@ -413,7 +435,7 @@
                         {%- if item.product.type == 'Curtain'
                           or item.product.type == 'Shower Curtain'
                           or item.product.type == 'Cafe Curtain'
-                          or item.product.type == 'Sheer Curtain'
+                          or item.product.template_suffix == 'sheer-curtain'
                         -%}
                           <span class="cart-variant-custom-properties">
                             {% for option in item.options_with_values %}
@@ -496,12 +518,13 @@
                             {% endfor %}
                           </span>
                         {%- elsif item.product.type == 'Ottoman' -%}
+                          {%- comment -%} Show every variant option (Size, Detail, Base...) so cart matches checkout {%- endcomment -%}
                           <span class="cart-variant-custom-properties">
                             {% for option in item.options_with_values %}
-                              {%- if option.name == 'Base' -%}
+                              {%- unless option.value contains 'Default' -%}
                                 <span class="item-label">{{ option.name | append: ': ' }}</span>{{ option.value -}}
                                 <br>
-                              {%- endif -%}
+                              {%- endunless -%}
                             {% endfor %}
                           </span>
                         {%- elsif item.product.type == 'Bench' -%}
@@ -530,11 +553,20 @@
                           {% comment %} {{ property_size }} {% endcomment %}
                           <span class="property">
                             {% assign properties = item.properties %}
+                            {%- assign printed_property = false -%}
                             {% for p in properties %}
                               {% comment %} {{p.first.first }} -- {{ p }} {% endcomment %}
                               {% if p.first.first == '_' %}{% continue %}{% endif %}
+                              {%- comment -%} Always hidden in cart (strikethrough + trade price already shown); still visible at checkout and in order details {%- endcomment -%}
+                              {% if p.first == 'Original Price' or p.first == 'Trade Discount' %}{% continue %}{% endif %}
                               {% if p.first == 'Fabric Type' %}{% continue %}{% endif %}
+                              {% comment %} Shown above in .cart-ship-estimate; only needed at checkout {% endcomment %}
+                              {% if p.first == 'Estimated Shipping' or p.first == 'Estimated Ship' %}{% continue %}{% endif %}
+                              {% if item.product.template_suffix == 'sheer-curtain' and p.first == 'Trim' or item.product.template_suffix == 'sheer-curtain' and p.first == 'Trim Style' %}{% continue %}{% endif %}
                               {% unless p.last == blank %}
+                                {%- comment -%} Separator goes before each visible property; a trailing <br> broke when hidden "_" properties came last {%- endcomment -%}
+                                {%- if printed_property -%}<br>{%- endif -%}
+                                {%- assign printed_property = true -%}
                                 {% if p.first contains 'Estimated' %}
                                   <span class="item-label">{{ p.first }}: </span>
                                 {% else %}
@@ -574,14 +606,12 @@
                                     }}
                                   {% endunless %}
                                 {% endif %}
-                                {% unless forloop.last %}
-                                  <br>
-                                {% endunless %}
                               {% endunless %}
                             {% endfor %}
 
                             {%- if item.properties._Embroidery == 'true' and item.product.type contains 'Pillow' -%}
                               {%- assign embroidery_product = all_products['pillow-embroidery'] -%}
+                              {%- if printed_property -%}<br>{%- endif -%}
                               <span class="item-label">{{ embroidery_product.title | append: ': ' }}</span>
                               {{
                                 embroidery_product.selected_or_first_available_variant.price
@@ -592,7 +622,7 @@
 
                             {%- if item.properties._Embroidery == 'true' and item.product.type contains 'Bath Towel' -%}
                               {%- assign embroidery_product = all_products['monogramming-fee'] -%}
-                              <br>
+                              {%- if printed_property -%}<br>{%- endif -%}
                               <span class="item-label">{{ embroidery_product.title | append: ': ' }}</span>
                               {{
                                 embroidery_product.selected_or_first_available_variant.price
@@ -603,7 +633,7 @@
 
                             {%- if item.properties._Embroidery == 'true' and item.product.type contains 'Pouch' -%}
                               {%- assign embroidery_product = all_products['pouch-embroidery'] -%}
-                              <br>
+                              {%- if printed_property -%}<br>{%- endif -%}
                               <span class="item-label">{{ embroidery_product.title | append: ': ' }}</span>
                               {{
                                 embroidery_product.selected_or_first_available_variant.price
@@ -645,7 +675,7 @@
                         {%- endif -%}
 
                         {%- if cart.total_price >= 20000 and item.product.tags contains 'bfcm2022-exclude' -%}
-                          <p class="cart-ship-estimate{% if customer.tags contains 'trade-access' %} visually-hidden{% endif %}">
+                          <p class="cart-ship-estimate{% if customer.tags contains 'trade-access' %} hidden{% endif %}">
                             {{ 'sections.cart.discounts_not_applied' | t }}
                           </p>
                         {%- endif -%}
@@ -682,7 +712,10 @@
                           {%- endif -%}
                         {%- endif -%} {% endcomment %}
 
-                        {%- if customer and customer.b2b? -%}
+                        {%- comment -%} During the trade promo override, trade customers see the same discount display as everyone else {%- endcomment -%}
+                        {%- capture promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+                        {%- assign promo_mode = promo_mode | strip -%}
+                        {%- if customer and customer.b2b? and promo_mode == blank -%}
                           {%- liquid
                             # Legacy 'sample' tag check
                             assign is_sample = false
@@ -706,6 +739,11 @@
                             # Hide trade info only when a trade member views a SAMPLESALE product
                             assign hide_trade_info = false
                             if is_trade_member and is_sample_sale
+                              assign hide_trade_info = true
+                            endif
+
+                            # Gift cards have fixed face-value prices in the trade catalogs, no trade discount
+                            if item.product.gift_card?
                               assign hide_trade_info = true
                             endif
                           -%}
@@ -740,11 +778,15 @@
                           {% assign hide_quantity = true %}
                         {% endif %}
                         <div class="cart-product-actions{% if hide_quantity %} show-only-price{% endif %}">
-                          <quantity-input class="quantity cart-quantity{% if hide_quantity %} visually-hidden{% endif %}">
-                            <button class="quantity__button no-js-hidden" name="minus" type="button">
-                              <span class="visually-hidden">
-                                {{- 'products.product.quantity.decrease' | t: product: item.product.title | escape -}}
-                              </span>
+                          {%- liquid
+                            assign item_type = item.product.metafields.pepper.type.value
+                            if item.product.metafields.pepper.parent_product != blank
+                              assign item_type = item.product.metafields.pepper.parent_product.value.metafields.pepper.type.value
+                            endif
+                            assign item_full_title = item.product.title | append: ' ' | append: item_type | strip
+                          -%}
+                          <quantity-input class="quantity cart-quantity{% if hide_quantity %} hidden{% endif %}">
+                            <button class="quantity__button no-js-hidden" name="minus" aria-label="{{ 'products.product.quantity.decrease' | t: product: item_full_title | escape }}" type="button">
                               <span class="minus"></span>
                             </button>
                             {% assign qty_minimum = item.properties._QtyMinimum | times: 1 %}
@@ -754,34 +796,31 @@
                               name="updates[]"
                               value="{{ item.quantity }}"
                               min="{% if qty_minimum > 1 %}{{ item.properties._QtyMinimum }}{% else %}0{% endif %}"
-                              aria-label="{{ 'products.product.quantity.input_label' | t: product: item.product.title | escape }}"
+                              aria-label="{{ 'products.product.quantity.input_label' | t: product: item_full_title | escape }}"
                               id="Quantity-{{ item.index | plus: 1 }}"
                               data-index="{{ item.index | plus: 1 }}"
                             >
-                            <button class="quantity__button no-js-hidden" name="plus" type="button">
-                              <span class="visually-hidden">
-                                {{- 'products.product.quantity.increase' | t: product: item.product.title | escape -}}
-                              </span>
+                            <button class="quantity__button no-js-hidden" name="plus" aria-label="{{ 'products.product.quantity.increase' | t: product: item_full_title | escape }}" type="button">
                               <span class="plus"></span>
                             </button>
                           </quantity-input>
 
 
                           <div class="cart-product-price-wrapper">
-                            {%- if customer and customer.b2b? -%}
+                            {%- if customer and customer.b2b? and promo_mode == blank -%}
                               {% render 'b2b-cart-line-price', item: item %}
                             {%- else -%}
                               <p class="cart-product-price">
                                 {% assign total_original_price = item.original_price | times: item.quantity %}
                                 {% assign total_final_price = item.final_price | times: item.quantity %}
                                 {%- if item.original_price != item.final_price -%}
-                                  <span class="visually-hidden">
+                                  <span class="visually-hidden visually-hidden--sr">
                                     {{ 'products.product.price.regular_price' | t }}
                                   </span>
                                   <s class="cart-item__old-price product-option">
                                     {{- total_original_price | money_without_trailing_zeros -}}
                                   </s>
-                                  <span class="visually-hidden">
+                                  <span class="visually-hidden visually-hidden--sr">
                                     {{ 'products.product.price.sale_price' | t }}
                                   </span>
                                   <span class="cart-item__final-price product-option">
@@ -916,7 +955,10 @@
                   </div>
                 {%- endunless -%}
               {%- endif -%} {% endcomment %}
-              {%- if customer and customer.b2b? -%}
+              {%- comment -%} Hidden while the trade promo override is active, same as the per-line badge {%- endcomment -%}
+              {%- capture footer_promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+              {%- assign footer_promo_mode = footer_promo_mode | strip -%}
+              {%- if customer and customer.b2b? and footer_promo_mode == blank -%}
                 {%- liquid
                   # Footer badge: hide only when every line item is excluded from trade pricing.
                   # NOTE: `item` is out of scope here, so we must re-loop over cart.items.
@@ -939,6 +981,9 @@
                       assign item_hidden = true
                     endif
                     if is_trade_member and item_is_sample_sale
+                      assign item_hidden = true
+                    endif
+                    if cart_item.product.gift_card?
                       assign item_hidden = true
                     endif
 

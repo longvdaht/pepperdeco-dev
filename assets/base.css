@@ -20,6 +20,7 @@
   --color-black-button: 36,37,36;
   --color-charcoal: 80,75,68;
   --primary-light-cream: 243,241,236;
+  --font-secondary: 'canela-text';
 }
 #pepper-privacy-optout {
   display: none;
@@ -321,7 +322,7 @@
   background-color: transparent;
 }
 
-.media > *:not(.zoom):not(.deferred-media__poster-button),
+.media > *:not(.zoom):not(.deferred-media__poster-button):not(script),
 .media model-viewer {
   display: block;
   max-width: 100%;
@@ -1627,7 +1628,7 @@ select:-webkit-autofill:focus {
   background-color: transparent;
 }
 
-.media > *:not(.zoom, .deferred-media__poster-button),
+.media > *:not(.zoom, .deferred-media__poster-button):not(script),
 .media model-viewer {
   display: block;
   max-width: 100%;
@@ -3189,6 +3190,9 @@ div.okeReviews[data-oke-container] .oke-w-header .oke-w-header-content-block--fu
   }
   div.okeReviews[data-oke-container] .oke-sortSelect-label:after {
     content: ':';
+    /* Decorative: empty alt text keeps the colon out of the accessibility tree. iOS VoiceOver
+       otherwise stops on it, even while the cart drawer (aria-modal) is open. */
+    content: ':' / '';
     margin-left: -3px;
   }
   div.okeReviews[data-oke-container] .oke-w-reviews .oke-sortSelect:after {
@@ -3667,41 +3671,38 @@ blog-search .svg-wrapper {
 }
 
 /* section custom code heading */
+.section-custom-code .page-width {
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
+}
 .section-custom-code .heading-section {
   margin-bottom: 0;
   text-align: center;
 }
 .section-custom-code .heading-section .heading {
-  font-size: 35px;
-  line-height: 1;
+  font-size: 3.2rem;
+  line-height: 1.1;
   letter-spacing: 0;
   font-weight: 300;
   text-transform: capitalize;
   margin: 0;
 }
 .section-custom-code .heading-section .description {
-  font-size: 16px;
-  line-height: 1;
+  font-size: 14px;
+  line-height: 1.5;
   letter-spacing: 0;
   max-width: 404px;
-  margin: 8px auto 0;
+  margin: 1.6rem auto 1.6rem;
   font-family: 'sweet-sans-pro', sans-serif;
   font-weight: 400;
 }
 @media (max-width: 767px) {
   .section-custom-code .heading-section .heading {
-    font-size: 26px;
-    max-width: 250px;
+    font-size: 2.4rem;
   }
   .section-custom-code .heading-section .description {
-    font-size: 14px;
-    line-height: 20px;
-    margin-left: 0;
     max-width: 100%;
-    margin-top: 13px;
-  }
-  .section-custom-code .heading-section {
-    text-align: left;
+    margin-bottom: 2.4rem;
   }
   .spaced-section .section-custom-code  .section-outer {
     padding: 4rem 3.5rem;

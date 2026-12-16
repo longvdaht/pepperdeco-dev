@@ -1,4 +1,14 @@
-<embroidery-options data-section="{{ section.id }}">
+<embroidery-options
+  data-section="{{ section.id }}"
+  data-error-type-first="{{ 'products.product.personalization.error_type_first' | t | escape }}"
+  data-error-typeface-first="{{ 'products.product.personalization.error_typeface_first' | t | escape }}"
+  data-error-type="{{ 'products.product.personalization.error_type' | t | escape }}"
+  data-error-personalization="{{ 'products.product.personalization.error_personalization' | t | escape }}"
+  data-error-thread-color="{{ 'products.product.personalization.error_thread_color' | t | escape }}"
+  data-error-trim-location="{{ 'products.product.personalization.error_trim_location' | t | escape }}"
+  data-error-trim-style="{{ 'products.product.personalization.error_trim_style' | t | escape }}"
+  data-error-confirmation="{{ 'products.product.personalization.error_confirmation' | t | escape }}"
+>
   <button
     type="button"
     class="modal__close-button modal__close-back link button-unstyled focus-inset"
@@ -68,7 +78,7 @@
       <option-dropdown data-dropdown-key="embroidery-type">
         <button type="button" data-dropdown-trigger aria-expanded="false">
           <legend class="form__label">
-            {{ 'products.product.type' | t }}
+            {{ 'products.product.personalization.embroidery_type' | t }}:
             <span id="type-selected">
               <span class="option-not-selected">{{ 'products.product.select_type' | t }}</span>
             </span>
@@ -126,6 +136,10 @@
             {% comment %} FONTS {% endcomment %}
             {%- assign typefaces = 'Cornelia, Ludlow, Love Lane, Bowery, Mulberry' | split: ', ' -%}
             <div class="form__label">Typeface: <span id="type-option-legend"></span></div>
+            {% comment %} Mobile only: embroidery type / typeface step error {% endcomment %}
+            <div class="embroidery__error-message-wrapper embroidery-step-error" role="alert" hidden>
+              <span class="embroidery__error-message"></span>
+            </div>
             <div class="type-options-wrapper">
               <input
                 class="embroidery-type-radio field__input"
@@ -205,7 +219,7 @@
           <legend class="form__label">
             {{ 'products.product.thread_color' | t }}:
             <div class="trim-thread-color trim-select-option">
-              <span id="embroidery-color-legend"><span class="option-not-selected">{{ 'products.product.not_selected' | t }}</span></span>
+              <span id="embroidery-color-legend"><span class="option-not-selected">{{ 'products.product.select_thread_color' | t }}</span></span>
               <span class="thread-color trigger-swatch" data-thread-color></span>
             </div>
           </legend>
@@ -336,7 +350,7 @@
             | money_without_trailing_zeros
           -}}
         </span>
-        | Add to cart
+        | <span id="embroidery_cta_label">Add to cart</span>
       </button>
     </div>
     <p class="preview-statement">

@@ -47,6 +47,11 @@
     endfor
   -%}
 
+  {%- capture promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+  {%- assign promo_mode = promo_mode | strip -%}
+  {%- assign promo_active = false -%}
+  {%- if promo_mode != blank -%}{%- assign promo_active = true -%}{%- endif -%}
+
   {% comment %} Expose B2B data to JavaScript {% endcomment %}
   <script>
     window.b2bTradeData = {
@@ -56,11 +61,16 @@
       multiplier: {{ multiplier }},
       currentVariantId: {{ current_variant.id }},
       currentOriginalPrice: {{ original_price }},
-      qtyMinimum: {{ qty_minimum }}
+      qtyMinimum: {{ qty_minimum }},
+      hideTradeInfo: {{ promo_active | json }}
     };
   </script>
 
-  {%- unless is_sample -%}
+  {%- if promo_mode == 'replace' and is_sample == false -%}
+    <div class="b2b-trade-info b2b-trade-info--promo">{{ settings.trade_promo_message }}</div>
+  {%- endif -%}
+
+  {%- unless is_sample or promo_active -%}
     <div class="b2b-trade-info" data-b2b-trade-info data-discount-percent="{{ discount_percent }}" data-multiplier="{{ multiplier }}">
       <span class="b2b-trade-info__tier">
         <span>{{- 'customer.b2b.trade_discount' | t -}}</span> : {{ discount_percent }}%

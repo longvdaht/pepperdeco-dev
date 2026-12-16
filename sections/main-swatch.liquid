@@ -1,3 +1,5 @@
+{%- comment -%} Full product name as shown in the H1, used in quantity labels {%- endcomment -%}
+{%- assign product_full_title = product.title | append: ' ' | append: product.metafields.pepper.type.value | strip -%}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
 <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-rte.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -18,7 +20,7 @@
 <div class="section-outer page-width">
   <div class="grid product-template-grid">
     <div class="grid__item mobile-one desktop-two-thirds product-media-wrapper">
-      <a class="skip-to-content-link visually-hidden" href="#ProductInfo-{{ section.id }}">
+      <a class="skip-to-content-link visually-hidden visually-hidden--sr" href="#ProductInfo-{{ section.id }}">
         {{ 'accessibility.skip_to_product_info' | t }}
       </a>
 
@@ -359,7 +361,7 @@
                         class="modal__close-button link button-unstyled focus-inset"
                         aria-label="{{ 'accessibility.close' | t }}"
                       >
-                        <i class="fas fa-xmark icon"></i>
+                        {%- render 'icon-close' -%}
                       </button>
                     </div>
                   </div>
@@ -378,10 +380,7 @@
                 </label>
 
                 <quantity-input class="quantity" data-section="{{ section.id }}">
-                  <button class="quantity__button no-js-hidden" name="minus" type="button">
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
-                    </span>
+                  <button class="quantity__button no-js-hidden" name="minus" aria-label="{{ 'products.product.quantity.decrease' | t: product: product_full_title | escape }}" type="button">
                     -
                   </button>
                   <input
@@ -393,10 +392,7 @@
                     value="1"
                     form="product-form-{{ section.id }}"
                   >
-                  <button class="quantity__button no-js-hidden" name="plus" type="button">
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
-                    </span>
+                  <button class="quantity__button no-js-hidden" name="plus" aria-label="{{ 'products.product.quantity.increase' | t: product: product_full_title | escape }}" type="button">
                     +
                   </button>
                 </quantity-input>
@@ -449,42 +445,6 @@
     </div>
   </div>
 </div>
-
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org/",
-    "@type": "Product",
-    "name": {{ product.title | json }},
-    "url": {{ shop.url | append: product.url | json }},
-    {%- if product.selected_or_first_available_variant.featured_media -%}
-      "image": [
-        {{ product.selected_or_first_available_variant.featured_media | image_url: width: product.selected_or_first_available_variant.featured_media.preview_image.width | prepend: "https:" | json }}
-      ],
-    {%- endif -%}
-    "description": {{ product.description | strip_html | json }},
-    {%- if product.selected_or_first_available_variant.sku != blank -%}
-      "sku": {{ product.selected_or_first_available_variant.sku | json }},
-    {%- endif -%}
-    "brand": {
-      "@type": "Thing",
-      "name": {{ product.vendor | json }}
-    },
-    "offers": [
-      {%- for variant in product.variants -%}
-        {
-          "@type" : "Offer",
-          {%- if variant.sku != blank -%}
-            "sku": {{ variant.sku | json }},
-          {%- endif -%}
-          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
-          "price" : {{ variant.price | divided_by: 100.00 | json }},
-          "priceCurrency" : {{ cart.currency.iso_code | json }},
-          "url" : {{ shop.url | append: variant.url | json }}
-        }{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ]
-  }
-</script>
 
 {% schema %}
 {

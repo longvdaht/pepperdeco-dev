@@ -1,3 +1,5 @@
+{%- comment -%} Full product name as shown in the H1, used in quantity labels {%- endcomment -%}
+{%- assign product_full_title = product.title | append: ' ' | append: product.metafields.pepper.type.value | strip -%}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
 <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-rte.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -13,9 +15,7 @@
   <script src="{{ 'pinch-zoom.umd.js' | asset_url }}" defer="defer"></script>
   <script id="EnableZoomOnHover-main" src="{{ 'magnify.js' | asset_url }}" defer="defer"></script>
 {% endif %}
-<script>
-  var preorder_eta_pom_pom = {{ product.metafields.custom.pre_order_eta.value | json }};
-</script>
+{% render 'pre-order-eta-data', product: product %}
 
 {%- assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' -%}
 {%- if product.metafields.pepper.child_products.value != blank -%}
@@ -89,7 +89,7 @@
       {%- endfor -%}
     </div>
     <div class="grid__item mobile-one desktop-two-thirds product-media-wrapper product-media-{{ section.settings.media_thumbnail }}">
-      <a class="skip-to-content-link visually-hidden" href="#ProductInfo-{{ section.id }}">
+      <a class="skip-to-content-link visually-hidden visually-hidden--sr" href="#ProductInfo-{{ section.id }}">
         {{ 'accessibility.skip_to_product_info' | t }}
       </a>
       {%- if product.metafields.pepper.trim_images.value == blank -%}
@@ -283,6 +283,7 @@
                       id="video-{{ section.id }}" playsinline controls loop autoplay muted preload="metadata">
                         <source data-src="{{ video_source.url }}">
                     </video>
+                    {% render 'video-schema', media: media, video_source: video_source %}
                   </div>
                 </div>
                 {% assign media_alt_text = media.alt | downcase %}
@@ -327,10 +328,10 @@
           {% endif %}
         </ul>
 
-        {% if section.settings.enable_zoom_mobile %}
-          <div class="zoom-wrapper">
-            <button class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
-            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out' %}</button>
+        {% if section.settings.enable_zoom or section.settings.enable_zoom_mobile %}
+          <div class="zoom-wrapper{% if section.settings.enable_zoom_mobile %} zoom-wrapper--mobile{% endif %}{% if section.settings.enable_zoom %} zoom-wrapper--desktop{% endif %}">
+            <button type="button" class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
+            <button type="button" class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>
           </div>
         {% endif %}
 
@@ -422,7 +423,7 @@
                     {%- for option in first_product.options_with_values -%}
                       {% if option.name == 'Width' %}
                         <div class="product-form__input product-form__input-style">
-                          <option-dropdown data-dropdown-key="{{ option.name | handleize }}">
+                          <option-dropdown data-dropdown-key="style">
                             <button type="button" data-dropdown-trigger aria-expanded="false">
                               <legend class="form__label">
                                 {% if option.name contains 'Width' %}
@@ -507,7 +508,7 @@
                               </label>
                             </div>
                           </option-dropdown>
-                          {% render 'mount-modal' %}
+                          {% render 'mount-modal-woven-wood', section: section %}
                           <script>
                             document.addEventListener('click', function(e) {
                               const trigger = e.target.closest('.mount-modal-trigger');
@@ -536,7 +537,14 @@
                         <option-dropdown data-dropdown-key="{{ option.name | handleize }}">
                           <button type="button" data-dropdown-trigger aria-expanded="false">
                             <legend class="form__label">
-                              {{ option.name -}}
+                              {% if option.name == 'Length' %}
+                                <div class="contruction-wrapper length">
+                                  {{ option.name -}}:
+                                  <span class="option-link length-modal-trigger" data-modal="lengthModal">?</span>
+                                  </div>
+                              {% else %}
+                                {{ option.name -}}:
+                              {%- endif -%}
                               {% comment %} {%- if option.name == 'Length' or option.name == 'Width'  %} (inches){% endif %}: {% endcomment %}
                               
                               <span id="{{ section.id }}-option-{{ forloop.index0 }}"{%- if option.name == 'Length' or option.name == 'Width' %}data-unit{% endif %}>
@@ -553,6 +561,7 @@
                               {%- if option.name == 'Construction' -%}
                                 <a href="#additional-construction-options" class="option-link">?</a>
                               {%- endif %}
+                              
                             </legend>
                             {% render 'icon-chevron-up' %}
                             {% render 'icon-chevron-down-pdp' %}
@@ -587,7 +596,7 @@
                                     {% for number in (18..90) %}
                                       <option value="{{ number }}">{{ number }}"</option>
                                     {% endfor %}
-                                  </select> 
+                                  </select>
                                 </div>
                               
                                 <div class="width-fraction">
@@ -624,9 +633,12 @@
                               </div>
                             {% endif %}
                             {% if option_name_handle == 'length' %}
-                              {% assign max_height = 102 %}
-                              {% if weight_group == 'heavy-weight' %}
-                                {% assign max_height = 96 %}
+                              {% if weight_group == 'heavy' %}
+                                {% assign max_height = 64 %}
+                              {% elsif weight_group == 'medium' %}
+                                {% assign max_height = 78 %}
+                              {% else %}
+                                {% assign max_height = 80 %}
                               {% endif %}
                               <length-input-select class="line-item-property__field length-roman-template {{ weight_group }} length-woven">
                                 <div class="length-inches">
@@ -667,6 +679,9 @@
                                   form="product-form-{{ section.id }}"
                                 >
                               </length-input-select>
+                              <div class="length-message-wrapper">
+                                <span class="length-message">{{ 'products.product.lining_message.privacy' | t }}</span>
+                              </div>
                             {% endif %}
                             {% if option.name == 'Trim' %}
                               {%- unless trim_options == blank -%}
@@ -683,19 +698,38 @@
                         </option-dropdown>
                       </fieldset>
                       {% if option_name_handle == 'length' %}
+                        {% render 'length-modal-woven-wood', section: section %}
+                        <script>
+                          document.addEventListener('click', function(e) {
+                            const trigger = e.target.closest('.length-modal-trigger');
+                            if (!trigger) return;
+
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            const modal = document.getElementById('lengthModal');
+
+                            if (!modal) return;
+
+                            const summary = modal.querySelector('summary');
+
+                            summary?.click();
+                          });
+                        </script>
+
                         {% render 'headrail-depth-options', block: block, weight_group: weight_group %}
                       {% endif %}
                       {% comment %} {% if option_name_handle == 'length' and block.settings.show_calculator %}
                         {% render 'curtain-calculator', block: block %}
                       {% endif %} {% endcomment %}
-                      {% if option_name_handle == 'length' and product.type != 'Cafe Curtain' and product.type != 'Sheer Curtain' and sheer_product != true %}
+                      {% if option_name_handle == 'length' and product.type != 'Cafe Curtain' and product.template_suffix != 'sheer-curtain' and sheer_product != true %}
                         <div class="product-form__input product-form__input-lining">
                           <option-dropdown data-dropdown-key="lining">
                             <button type="button" data-dropdown-trigger aria-expanded="false">
                               <legend class="form__label">
                                 <div class="contruction-wrapper lining">
                                   {{ 'products.product.lining' | t }}: 
-                                  <span class="option-link lining-modal-trigger" data-modal="LiningModal">?</span>
+                                  {% comment %} <span class="option-link lining-modal-trigger" data-modal="LiningModal">?</span> {% endcomment %}
                                 </div>
                                 <span id="option-lining-legend"><span class="option-not-selected">{{ 'products.product.select_lining' | t }}</span></span>
                               </legend>
@@ -888,7 +922,7 @@
                         class="modal__close-button link button-unstyled focus-inset"
                         aria-label="{{ 'accessibility.close' | t }}"
                       >
-                        <i class="fas fa-xmark icon"></i>
+                        {%- render 'icon-close' -%}
                       </button>
                     </div>
                   </div>
@@ -908,11 +942,9 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %} visually-hidden{% endif %}"
                     name="minus"
+                    aria-label="{{ 'products.product.quantity.decrease' | t: product: product_full_title | escape }}"
                     type="button"
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
-                    </span>
                     <span class="minus"></span>
                   </button>
                   <input
@@ -930,11 +962,9 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %} visually-hidden{% endif %}"
                     name="plus"
+                    aria-label="{{ 'products.product.quantity.increase' | t: product: product_full_title | escape }}"
                     type="button"
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
-                    </span>
                     <span class="plus"></span>
                   </button>
                 </quantity-input>
@@ -978,6 +1008,8 @@
                         assign multiplier = 1.0 | minus: discount_decimal
                         assign original_price = product.selected_or_first_available_variant.price | times: 1.0 | divided_by: multiplier | round
                       -%}
+                      {%- capture b2b_promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+                      {%- if b2b_promo_mode == blank -%}
                       <input type="hidden" 
                              name="properties[Original Price]" 
                              id="b2b-original-price-input"
@@ -985,6 +1017,7 @@
                       <input type="hidden" 
                               name="properties[Trade Discount]" 
                               value="{{ discount_percent }}%">
+                      {%- endif -%}
                     {%- endif -%}
                     <div class="product-form__buttons">
                       <button
@@ -1080,42 +1113,6 @@
     </div>
   </div>
 </div>
-
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org/",
-    "@type": "Product",
-    "name": {{ product.title | json }},
-    "url": {{ shop.url | append: product.url | json }},
-    {%- if product.selected_or_first_available_variant.featured_media -%}
-      "image": [
-        {{ product.selected_or_first_available_variant.featured_media | image_url: width: product.selected_or_first_available_variant.featured_media.preview_image.width | prepend: "https:" | json }}
-      ],
-    {%- endif -%}
-    "description": {{ product.description | strip_html | json }},
-    {%- if product.selected_or_first_available_variant.sku != blank -%}
-      "sku": {{ product.selected_or_first_available_variant.sku | json }},
-    {%- endif -%}
-    "brand": {
-      "@type": "Thing",
-      "name": {{ product.vendor | json }}
-    },
-    "offers": [
-      {%- for variant in product.variants -%}
-        {
-          "@type" : "Offer",
-          {%- if variant.sku != blank -%}
-            "sku": {{ variant.sku | json }},
-          {%- endif -%}
-          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
-          "price" : {{ variant.price | divided_by: 100.00 | json }},
-          "priceCurrency" : {{ cart.currency.iso_code | json }},
-          "url" : {{ shop.url | append: variant.url | json }}
-        }{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ]
-  }
-</script>
 
 {% schema %}
 {
@@ -1345,6 +1342,13 @@
   ],
   "settings": [
     {
+      "type": "checkbox",
+      "id": "hide_tier_popup",
+      "label": "Hide pricing tier popup",
+      "info": "Hides the tier popup shown when hovering \"tier\" next to the price.",
+      "default": true
+    },
+    {
       "type": "select",
       "id": "media_thumbnail",
       "label": "Media thumbnail position",
@@ -1402,7 +1406,63 @@
       "id": "enable_image_progress_bar",
       "default": false
     },
-        {
+    {
+      "type": "header",
+      "content": "Mount popup"
+    },
+    {
+      "type": "text",
+      "id": "mount_popup_title",
+      "label": "Popup heading",
+      "default": "Mount Detail:"
+    },
+    {
+      "type": "image_picker",
+      "id": "mount_inside_image",
+      "label": "Inside mount image"
+    },
+    {
+      "type": "text",
+      "id": "mount_inside_title",
+      "label": "Inside mount title",
+      "default": "Inside Mount"
+    },
+    {
+      "type": "textarea",
+      "id": "mount_inside_description",
+      "label": "Inside mount description",
+      "default": "Clean, streamlined look; best for highlighting window molding"
+    },
+    {
+      "type": "textarea",
+      "id": "mount_inside_require",
+      "label": "Inside mount requirement",
+      "default": "Requires 1½ inches of window depth; 2½ inches for larger shades"
+    },
+    {
+      "type": "image_picker",
+      "id": "mount_outside_image",
+      "label": "Outside mount image"
+    },
+    {
+      "type": "text",
+      "id": "mount_outside_title",
+      "label": "Outside mount title",
+      "default": "Outside Mount"
+    },
+    {
+      "type": "textarea",
+      "id": "mount_outside_description",
+      "label": "Outside mount description",
+      "default": "Best for privacy and light control; ideal for covering or enlarging window"
+    },
+    {
+      "type": "textarea",
+      "id": "mount_outside_require",
+      "label": "Outside mount requirement",
+      "default": "Requires 2” of flat mounting space above the window molding"
+    },
+    {
       "type": "header",
       "content": "t:sections.all.padding.section_padding_heading"
     },

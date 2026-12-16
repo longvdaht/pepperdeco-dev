@@ -1,7 +1,7 @@
 .page-wrapper {
   --color-bg: #f3f1ec;
   background-color: var(--color-bg);
-  padding: 4.5rem 1.5rem;
+  padding: 2rem 1.6rem 4.5rem;
   text-align: center;
   width: 100vw;
 }
@@ -84,7 +84,7 @@
   }
 }
 
-.button-back {
+#curtain-calculator .button-back {
 	appearance: none;
 	background: transparent;
 	border: 0;
@@ -93,9 +93,64 @@
   cursor: pointer;
 	padding: 1rem;
 }
-.button-back:hover {
+#curtain-calculator .page-wrapper > .button-back { 
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: .05em;
+  vertical-align: middle;
+  text-transform: uppercase;
+  color: rgb(var(--color-black-button));
+  gap: 0.4rem;
+  padding: 0 0 1.6rem;
+}
+#curtain-calculator .button-back svg {
+  width: 16px;
+  height: 16px;
+}
+@media (min-width: 60em) {
+  #curtain-calculator .page-wrapper > .button-back {
+    padding: 1.2rem 2.4rem 1.6rem;
+  }
+}
+#curtain-calculator .button-back:hover {
   background: transparent;
-  color: rgba(0,0,0,.5);
+  color: rgb(var(--color-base-text-hover));
+}
+.template-product #curtain-calculator .page-wrapper > .button-back {
+  position: fixed;
+  top: 1.6rem;
+  left: calc(100% - 800px);
+  width: max-content;
+  padding: 1.3rem 1.6rem;
+  z-index: 2;
+}
+.template-product #curtain-calculator .page-wrapper > .button-back:after {
+  content: '';
+  background: var(--color-bg);
+  width: 100vw;
+  height: 40px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.template-product #curtain-calculator progress[value] {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+@media (max-width: 800px) {
+  .template-product #curtain-calculator .page-wrapper > .button-back {
+    left: 0;
+  }
+}
+.template-page-curtain-calculator .content-wrapper .button-next:not(:hover) {
+  background-color: rgb(var(--color-base-button-background));
 }
 .template-page-curtain-calculator .content-wrapper .button-next:not(:hover) {
   background-color: rgb(var(--color-base-button-background));
@@ -159,8 +214,8 @@
 }
 @media (min-width: 40em) {
   .product-modal__content .page-wrapper {
-    min-height: auto;
-    padding: 2rem 0 0;
+    min-height: 100%;
+    padding: 5rem 0 0;
     width: 100%;
   }
   .product-modal__content .result-options-wrapper > div {
@@ -168,7 +223,9 @@
   }
 }
 
-.visually-hidden {
+/* .visually-hidden also works as a show/hide toggle on these pages, so it fully hides here.
+   Screen-reader-only text opts out with .visually-hidden--sr. :where() keeps the old specificity. */
+.visually-hidden:not(:where(.visually-hidden--sr)) {
   display: none;
 }
 
@@ -230,13 +287,32 @@
   .template-page-curtain-calculator .section-page-hero.hidden-section-banner {
     display: none;
   }
+  /* .page-wrapper {
+    padding-top: 2rem;
+  } */
+  .template-page-curtain-calculator #curtain-calculator .page-wrapper>.button-back {
+    position: sticky;
+    top: 0;
+    left: 0;
+    top: 9.1rem;
+    z-index: 2;
+    background: var(--color-bg);
+    margin: 0 -1.6rem -2rem;
+    padding: 1.2rem 1.6rem;
+    width: max-content;
+    box-shadow: 0 0 0 100vmax var(--color-bg);
+    clip-path: inset(0 -100vmax);
+  } 
+  .template-page-curtain-calculator #curtain-calculator .question-form {
+    padding-top: 2rem;
+  }
   .template-page-curtain-calculator #curtain-calculator progress[value] {
     position: sticky;
-    top: 11.1rem;
+    top: 7.1rem;
     left: 0;
     right: 0;
     bottom: auto;
-    z-index: 1;
+    z-index: 2;
   }
 }
 
@@ -257,6 +333,9 @@
     padding-top: 7rem;
     padding-bottom: 7rem;
   }
+  .product-modal__content .page-wrapper {
+    height: calc(100% - 7rem);
+  }
   .product-modal__content .error-wrapper {
     flex: unset;
   }
@@ -265,7 +344,9 @@
   height: calc(100% + 10rem);
   min-height: calc(100% + 10rem);
 }
-
+#curtain-calculator {
+  position: relative;
+}
 #curtain-calculator,
 .app-wrapper {
   height: 100%;
@@ -574,9 +655,6 @@
   }
   .page-step-2 .question-fieldset .radios-wrapper .radio-wrapper {
     flex: 0 0 calc(90% / 7);
-  }
-  .product-modal__content .page-wrapper {
-    height: calc(100% - 7rem);
   }
 }
 .question-fieldset .radios-wrapper .radio-wrapper .radio-image {

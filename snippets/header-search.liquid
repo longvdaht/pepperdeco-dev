@@ -74,7 +74,7 @@
 
             </div>
 
-            <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
+            <span class="predictive-search-status visually-hidden visually-hidden--sr" role="status" aria-hidden="true"></span>
             </form>
         </predictive-search>
         <div class="predictive-search predictive-search--empty" data-popular-searches="">
@@ -93,7 +93,7 @@
                     <div class="predictive-search__column popular-products">
                         <p class="predictive-search__heading">{{- 'templates.search.popular_products' | t -}}</p>
                         <div class="predictive-search__group">
-                            <div class="predictive-search__products__list grid-outer">
+                            <div class="predictive-search__products__list grid-outer{% if settings.show_type_in_title_search_header %} search-list-title-type-inline{% endif %}">
                                 <div class="grid">
                                     {% assign featured_products = settings.search_featured_products | parse_json %}
                                     {% assign skip_card_product_styles = false %}
@@ -112,7 +112,8 @@
                                                 section_id: section.id,
                                                 show_product_type: false,
                                                 show_price: true,
-                                                show_color_switch_option: true
+                                                show_color_switch_option: true,
+                                                show_type_in_title: settings.show_type_in_title_search_header
                                             %}
                                         {%- assign skip_card_product_styles = true -%}
                                         {% endif %}

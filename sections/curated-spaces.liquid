@@ -103,7 +103,20 @@
                     </div>
                     <div class="curated-spaces__product-text">
                       <span class="curated-spaces__product-title">{{ product_item.title }}</span>
-                      <span class="curated-spaces__product-price">From {{ product_item.price_min | money_without_trailing_zeros }}</span>
+                      {%- liquid
+                        # Trade members see the regular (non-trade) price, like price.liquid
+                        assign curated_price = product_item.price_min
+                        if customer and customer.b2b?
+                          capture curated_multiplier
+                            render 'b2b-retail-multiplier', product: product_item
+                          endcapture
+                          assign curated_multiplier = curated_multiplier | strip | times: 1.0
+                          if curated_multiplier > 0 and curated_multiplier < 1
+                            assign curated_price = curated_price | times: 1.0 | divided_by: curated_multiplier | round
+                          endif
+                        endif
+                      -%}
+                      <span class="curated-spaces__product-price">From {{ curated_price | money_without_trailing_zeros }}</span>
                     </div>
                   </a>
 

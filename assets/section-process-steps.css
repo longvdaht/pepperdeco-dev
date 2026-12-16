@@ -1,0 +1,108 @@
+/* Process steps.
+
+   A centred heading over a list of numbered steps, each an illustration beside
+   its copy. One column on mobile; two on desktop, filled top to bottom so the
+   steps read down the left column before the right. */
+
+.process-steps__wrapper {
+  margin: 0 auto;
+  max-width: 97rem;
+  padding: 0 1.6rem;
+}
+
+.process-steps__header {
+  margin-bottom: 1.6rem;
+  text-align: center;
+}
+
+.process-steps__subheading {
+  font-size: 12px;
+  line-height: 120%;
+  text-align: center;
+  vertical-align: middle;
+  margin: 0 0 1.6rem;
+  text-transform: uppercase;
+}
+
+.process-steps__heading {
+  line-height: 1;
+  margin: 0;
+}
+
+.process-steps__list {
+  display: grid;
+  gap: 1.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.process-steps__item {
+  align-items: center;
+  display: grid;
+  gap: 2.4rem;
+  grid-template-columns: 11.3rem 1fr;
+}
+
+.process-steps__media img,
+.process-steps__media .placeholder-svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.process-steps__media img {
+  aspect-ratio: 113/117;
+  object-fit: cover;
+}
+
+/* The rule belongs to the copy, not the whole step: it starts where the text
+   does and leaves the illustration standing clear of it. */
+.process-steps__text {
+  border-bottom: .1rem solid rgba(var(--color-base-text-hover), .2);
+  padding-bottom: 1.6rem;
+}
+
+.process-steps__title {
+  font-size: 20px;
+  line-height: 100%;
+  vertical-align: middle;
+  margin: 0;
+  padding: 1.6rem 0;
+}
+
+.process-steps__body > * {
+  margin: 0;
+}
+
+.process-steps__body.rte * {
+  letter-spacing: var(--font-heading-spacing);
+}
+
+.process-steps__body > * + * {
+  margin-top: 1.2rem;
+}
+
+.process-steps__body a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .3rem;
+}
+
+@media (min-width: 768px) {
+  .process-steps__header {
+    margin-bottom: 4.0rem;
+  }
+
+  .process-steps__list {
+    column-gap: 2.4rem;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(var(--rows, 1), auto);
+    row-gap: 2.4rem;
+  }
+
+  .process-steps__title {
+    font-size: 2.4rem;
+  }
+}

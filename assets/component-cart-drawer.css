@@ -25,7 +25,9 @@
   right: 0;
   top: 0;
   transform: translateX(100vw);
-  transition: transform .2s ease-in-out;
+  /* Hidden after the slide-out so the closed drawer is out of the tab order and screen reader */
+  transition: transform .2s ease-in-out, visibility 0s linear .2s;
+  visibility: hidden;
   width: 100vw;
   max-width: 480px;
   z-index: 20;
@@ -40,6 +42,8 @@
 }
 #shopify-section-cart-drawer.is-active .cart-drawer-outer {
   transform: translate(0);
+  transition: transform .2s ease-in-out;
+  visibility: visible;
 }
 #shopify-section-cart-drawer #main-cart-items .cart-header {
   display: none;
@@ -187,7 +191,7 @@ progress.shipping-progress[value]::-moz-progress-bar {
   padding: 2.4rem 0;
   border-bottom: 1px solid #BEB9B1;
 }
-.cart-line-item:not(.visually-hidden) ~ .cart-line-item {
+.cart-line-item:not(.hidden) ~ .cart-line-item {
   border-top: 1px solid #E1DCD0;
 }
 .cart-image-outer-wrapper {
@@ -391,13 +395,14 @@ span.property {
   display: flex;
   flex: 1 0 100%;
   font-family: var(--font-body-family);
-  font-style: italic;
+  font-style: normal;
   font-weight: var(--font-body-light);
   font-size: 1.1rem;
   gap: .4rem;
   justify-content: flex-start;
   margin: 0;
   text-transform: uppercase;
+  align-items: center;
 }
 .cart-product-discount .icon {
   color: rgba(var(--color-base-text), 0.5);
@@ -491,6 +496,16 @@ span.property {
 .cart-image-outer-wrapper .cart-product__image {
   display: block;
   width: 100%;
+  /* Follow the image's own ratio, not the height attribute (taken from the product image) */
+  height: auto;
+}
+/* Embroidery previews are captured square; fitCartPreviewImage (global.js) zooms in on the pillow */
+.cart-image-outer-wrapper .cart-image-outer:has(.cart-customized__image) {
+  overflow: hidden;
+}
+.cart-image-outer-wrapper .cart-customized__image {
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 .cart-product__image_overlay {
   position: absolute;

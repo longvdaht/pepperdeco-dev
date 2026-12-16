@@ -2014,6 +2014,7 @@ label.size-custom.size-radio-sofa {
 }
 #curtain-calculator + .modal__close-button {
   top: 1.5rem;
+  z-index: 2;
 }
 .template-embroidery .modal__close-button.modal__close-back {
   color: rgb(var(--color-black-button));
@@ -2080,6 +2081,10 @@ variant-selects {
   line-height: 1.2;
   padding: 0;
   position: relative;
+}
+.product-form__input input:disabled + .form__label {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 .product-form__input.product-form__input-wood-finish .form__label {
   display: flex;
@@ -2544,7 +2549,9 @@ length-input, width-input {
   letter-spacing: var(--font-body-spacing);
 }
 
-.visually-hidden {
+/* .visually-hidden also works as a show/hide toggle on these pages, so it fully hides here.
+   Screen-reader-only text opts out with .visually-hidden--sr. :where() keeps the old specificity. */
+.visually-hidden:not(:where(.visually-hidden--sr)) {
   display: none;
 }
 
@@ -3061,10 +3068,11 @@ klaviyo-notify .additional-input {
   border: 0;
   text-decoration: none;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
+  border: 2px solid transparent;
 }
 .switch-option-wrapper .image-option.image-option-show {
   order: 1;
@@ -3153,13 +3161,13 @@ klaviyo-notify .additional-input {
 }
 .option-group__label {
   margin: 0;
-  padding: 8px 0;
-  font-weight: var(--font-body-medium);
-  font-size: 11px;
+  padding: 9px 0;
+  font-weight: var(--font-body-weight);
+  font-size: 12px;
   line-height: 1.2;
-  letter-spacing: var(--font-body-spacing);
+  letter-spacing: .02em;
   vertical-align: middle;
-  text-transform: uppercase;
+  text-transform: capitalize;
 }
 @media (max-width: 767px) {
   .switch-option-wrapper .image-option.image-option-action svg {
@@ -3227,6 +3235,9 @@ cafe-construction-radios .construction-helper span {
 /* fabric-options hover image */
 .switch-option-wrapper.switch-option-type {
   position: relative;
+}
+.switch-option-wrapper.switch-option-type.no-pointer {
+  pointer-events: none;
 }
 .option-tooltip--wrapper .tooltip-icon {
   font-size: 1.1rem;
@@ -3650,7 +3661,8 @@ length-input + .product__modal {
   padding-top: 0.8rem;
 }
 
-.is-cylindo-active .zoom-wrapper {
+.is-cylindo-active .zoom-wrapper,
+.is-video-active .zoom-wrapper {
   display: none;
 }
 .zoom-wrapper {
@@ -3699,9 +3711,38 @@ length-input + .product__modal {
 .warranty-widget option-dropdown[open] [data-dropdown-panel] {
   border-bottom: 1px solid rgba(var(--color-base-text-hover), 0.2);
 }
-@media (min-width: 640px) {
-  .zoom-wrapper {
+@media (max-width: 640px) {
+  .zoom-wrapper:not(.zoom-wrapper--mobile) {
     display: none;
+  }
+}
+/* Desktop click-to-zoom (magnify.js): same icon and corner as mobile, sized
+   with the main image (the % resolves against the slider's width). */
+@media (min-width: 641px) {
+  .zoom-wrapper:not(.zoom-wrapper--desktop),
+  .main-images-slider:not(.enable-zoom) .zoom-wrapper {
+    display: none;
+  }
+  .main-images-slider .zoom-wrapper {
+    z-index: 4;
+    width: clamp(40px, 7%, 64px);
+  }
+  .main-images-slider .zoom-btn {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+  }
+  .main-images-slider .zoom-btn svg {
+    width: 70%;
+    height: 70%;
+  }
+  .main-images-slider.enable-zoom .slider .image-magnify-hover,
+  .main-images-slider.enable-zoom .slider .overlay-image {
+    cursor: zoom-in;
+  }
+  .main-images-slider.enable-zoom .image-magnify-full-size {
+    cursor: zoom-out;
   }
 }
 /* end zoom in zoom out mobile */
@@ -3747,8 +3788,15 @@ length-input + .product__modal {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 2;
-  width: 15px;
-  height: 15px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.media--type-video .play-icon  svg {
+  width: 30px;
+  height: 30px;
 }
 .media--type-video .video-preview-image {
   position: relative;
@@ -3978,7 +4026,7 @@ width-input-select, length-input-select {
   letter-spacing: .2px;
   font-family: var(--font-body-family);
   font-size: 1.2rem;
-  font-weight: var(--font-body-medium);
+  font-weight: var(--font-body-weight);
   letter-spacing: var(--font-body-spacing);
   color: rgb(var(--color-base-text));
   text-transform: none;
@@ -3989,6 +4037,7 @@ width-input-select, length-input-select {
 }
 .construction-trim-message {
   max-width: 100%;
+  font-weight: var(--font-body-medium);
 }
 .product-form__input-construction .form__label, .product-form__input-headrail-depth .form__label, .product-form__input-mount .form__label, .product-form__input-lining .form__label {
   display: flex;
@@ -4058,18 +4107,28 @@ width-input-select, length-input-select {
 .mount-modal .mount-item {
   border: 1px solid;
   text-align: center;
-  padding: 20px 1rem;
+  padding: 40px 1.6rem;
   max-width: 50%;
   width: 100%;
 }
 .mount-modal .mount-item-wrapper {
-  max-width: 270px;
+  max-width: 230px;
   margin: 0 auto;
 }
 .mount-modal .mount-item .mount-image {
   max-width: 176px;
   width: 80%;
-  margin: 0 auto;
+  margin: 0 auto 8px auto;
+}
+.mount-modal.bed-construction .mount-item-wrapper {
+  max-width: none;
+}
+.mount-modal.bed-construction .mount-item .mount-image {
+  max-width: 300px;
+  width: 100%;
+}
+.mount-modal.bed-construction .mount-item .mount-description p {
+  margin: 0;
 }
 .mount-modal .mount-item .mount-title {
   display: block;
@@ -4142,6 +4201,32 @@ width-input-select, length-input-select {
     max-width: 100rem;
   }
 }
+
+@media (max-width: 767px) {
+  .mount-modal--woven-wood .product-modal .product-modal__content {
+    max-width: calc(300/375*100%);
+    margin: 0 auto;
+  }
+  .mount-modal--woven-wood.mount-modal .mount-modal-content {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .mount-modal.mount-modal--woven-wood .product-modal .mount-modal-content-wrapper {
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+  }
+  .mount-modal.mount-modal--woven-wood .mount-item {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 40px 16px;
+  }
+  .mount-modal.mount-modal--woven-wood .mount-item .mount-image {
+    width: 100%;
+  }
+}
+/* end mount modal - woven wood */
 /* end mount modal */
 /* headrail depth modal */
 .headrail-depth-modal .product-modal {
@@ -4157,6 +4242,9 @@ width-input-select, length-input-select {
 .headrail-depth-modal .headrail-depth-modal-content {
   padding: 56px 40px 40px;
   position: relative;
+}
+.headrail-depth-modal .headrail-depth-ww-modal-content {
+  padding: 40px 24px 40px;
 }
 .headrail-depth-modal .headrail-depth-modal-content .modal__close-button.link {
   width: 56px;
@@ -4282,9 +4370,15 @@ width-input-select, length-input-select {
     padding: 16px 24px;
     font-size: 14px;
   }
-
   .headrail-depth-modal .headrail-content-wrapper table thead td {
     padding: 24px;
+    font-size: 12px;
+  }
+  .headrail-depth-modal .headrail-depth-modal-content .modal__close-button.link {
+    width: 56px;
+    height: 56px;
+  }
+  .headrail-depth-ww-modal-content .headrail-content-wrapper table td {
     font-size: 12px;
   }
 }
@@ -4435,6 +4529,7 @@ width-input-select, length-input-select {
   width: 100%;
   border: 1px solid rgb(var(--color-foreground));
   text-align: left;
+  table-layout: fixed;
 }
 
 .headrail-depth-modal-content .headrail-table th,
@@ -4449,6 +4544,12 @@ width-input-select, length-input-select {
   font-weight: 400;
   text-transform: none;
 }
+.headrail-depth-modal-content .headrail-table th,
+.headrail-depth-modal-content .headrail-table td {
+  line-height: 1.2;
+  font-size: 1.2rem;
+  letter-spacing: var(--font-body-spacing);
+}
 
 .headrail-depth-modal-content .headrail-table th {
   padding: 2.4rem;
@@ -4458,10 +4559,15 @@ width-input-select, length-input-select {
   font-size: 1.2rem;
   line-height: 1.2;
 }
-
 .headrail-depth-modal-content .headrail-table--desktop th:first-child,
 .headrail-depth-modal-content .headrail-table--desktop td:first-child {
   width: 32%;
+}
+.headrail-depth-ww-modal-content th:first-child,
+.headrail-depth-ww-modal-content td:first-child {
+  width: 29.9%;
+  font-weight: 500;
+  text-transform: uppercase;
 }
 
 .headrail-depth-modal-content .headrail-table--mobile {
@@ -4495,6 +4601,28 @@ width-input-select, length-input-select {
   .main-images-slider .main-images-slider-list {
     scroll-snap-type: x mandatory;
   }
+  .headrail-depth-ww-modal-content th:first-child,
+  .headrail-depth-ww-modal-content td:first-child {
+    width: 29%;
+  }
+  .headrail-depth-ww-modal-content .headrail-table th,
+  .headrail-depth-ww-modal-content .headrail-table td {
+    box-sizing: border-box;
+    padding: 1.6rem 0.4rem;
+  }
+  .headrail-depth-ww-modal-content .headrail-table th,
+  .headrail-depth-ww-modal-content .headrail-table tr td:not(:first-child) {
+    text-align: center;
+  }
+  /* .headrail-depth-ww-modal-content .headrail-table th:nth-child(2), .headrail-depth-ww-modal-content .headrail-table th:nth-child(3)  {
+    padding: 1.6rem 1.2rem;
+  } */
+}
+.headrail-depth-modal #length-modal-content .content-below {
+  justify-content: flex-start;
+}
+.headrail-depth-modal #length-modal-content .content-below .content-note {
+  max-width: 100%;
 }
 /* end headrail woven wood modal */
 
@@ -4528,4 +4656,122 @@ width-input-select, length-input-select {
 }
 .product__modal.curtain-calculator-modal details {
   position: absolute;
+}
+/* Fabric option dropdown pdp */
+.option-group-toggle summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.option-group-toggle summary .icon {
+  position: relative;
+}
+.option-group-toggle summary .icon-chevron-up {
+  display: none;
+}
+.option-group-toggle[open] summary .icon-chevron-up {
+  display: block;
+}
+.option-group-toggle[open] summary .icon-chevron-down {
+  display: none;
+}
+.switch-option-wrapper.switch-option-color .option-wrapper.fabric-type {
+  max-width: 100%;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0.8rem;
+  width: 100%;
+}
+.switch-option-wrapper.switch-option-color .option-wrapper.fabric-type .option-fabric-wrapper {
+  display: flex;
+  gap: 0;
+  flex-direction: column;
+  max-width: 400px;
+  width: 100%;
+  padding-left: 1.6rem;
+}
+.switch-option-wrapper .fabric-detail-popup {
+  max-width: 185px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: 0;
+}
+.switch-option-wrapper .fabric-detail-popup-wrapper {
+  padding: 1.6rem;
+  background-color: rgb(var(--color-base-background-secondary));
+}
+.switch-option-wrapper .fabric-detail-image img {
+  display: block;
+}
+.switch-option-wrapper .fabric-detail-title {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: var(--font-body-spacing);
+  margin: 0.8rem 0 0.8rem;
+}
+.switch-option-wrapper .fabric-detail-description {
+  font-weight: var(--font-body-weight);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  margin-bottom: 0.8rem;
+  text-transform: none;
+}
+.switch-option-wrapper .fabric-detail-description p {
+  margin: 0;
+}
+.switch-option-wrapper .fabric-detail-description ul, .switch-option-wrapper .fabric-detail-description ol {
+  padding-left: 2.4rem;
+  margin: 0;
+}
+.switch-option-wrapper .fabric-detail-description p + p, .switch-option-wrapper .fabric-detail-description p + ul {
+  margin-top: 0.8rem;
+}
+.switch-option-wrapper .fabric-detail-tier {
+  display: block;
+  font-weight: var(--font-body-medium);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  margin-bottom: 0.8rem;
+}
+.switch-option-wrapper .fabric-detail-atc {
+  color: rgb(var(--color-base-text-hover));
+  font-weight: var(--font-body-medium);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: var(--font-body-spacing);
+  text-transform: uppercase;
+  text-decoration: underline;
+}
+.switch-option-wrapper .fabric-detail-atc:hover {
+  color: rgb(var(--color-nude-button));
+}
+.switch-option-wrapper .fabric-detail-atc.loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (min-width: 1025px) {
+  .switch-option-wrapper.switch-option-color .option-wrapper.fabric-type {
+    gap: 2.4rem;
+  }
+}
+/* end Fabric option dropdown pdp */
+.product-form__input input[type=radio] + label.size-custom.configuration-right-chaise {
+  padding-left: 0;
+  padding-right: 0;
+}
+.headrail-message:empty {
+  display: none;
+}
+.headrail-message {
+  font-style: normal;
+  font-family: var(--font-body-family);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  font-weight: var(--font-button-weight);
+  word-break: break-word;
+  color: #d2393d;
 }

@@ -9,116 +9,37 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "main-trade",
-      "settings": {
-        "lead": "",
-        "heading": "",
-        "title": "",
-        "subheading": "",
-        "hide_content": true,
-        "link": "",
-        "label": "",
-        "image": "shopify://shop_images/About_Hero-Desktop-Bed.png",
-        "mobile_image": "shopify://shop_images/Category-Pillow-CitronBed.png",
-        "color_scheme": "background-primary"
-      }
-    },
-    "simple_NamCqc": {
-      "type": "simple",
-      "settings": {
-        "heading": "You don't have to search for the perfect piece. You can design it.",
-        "subheading": "",
-        "content": "<p>Whether you live in your first apartment or your forever home, we’ll help you make a house tailored to your taste. Instead of just shopping, you get to create! Customize just the thing you’ve been looking for by choosing from our robust assortment of exclusive prints, rich colors, and polished finishes. And with our made-to-order model, each piece is sustainably made and shipped to your home in just days.</p>",
-        "link": "",
-        "label": "",
-        "invert_text": false,
-        "color_scheme": "background-primary",
-        "hub_section": ""
-      }
-    },
-    "1633918724f7347cb1": {
-      "type": "page-hero",
-      "disabled": true,
-      "settings": {
-        "word_graphic_width": 104,
-        "text_icon": "0",
-        "mobile_display": "1",
-        "title": "A Dash of Design, Direct to You",
-        "subheading": "",
-        "quote": "",
-        "link": "",
-        "label": "",
-        "custom_link": "",
-        "image": "shopify://shop_images/Hero_054d88e1-8eb9-43d2-af5d-b94a00eaf767.jpg",
-        "color_scheme": "background-secondary"
-      }
-    },
-    "image_columns_fGieCa": {
-      "type": "image-columns",
+    "hero_video_xQWrja": {
+      "type": "hero-video",
       "blocks": {
-        "image_L9ywqa": {
-          "type": "image",
+        "video_UxRD3b": {
+          "type": "video",
           "settings": {
-            "image": "shopify://shop_images/HowItWorks-Item4.png",
-            "heading": "Select Your Item(s)",
-            "subheading": "<p>Design a whole room or start with a single piece—pillows, curtains, and more.</p>",
-            "link": ""
-          }
-        },
-        "image_iyyCfx": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/HowItWorks-Fabric2.png",
-            "heading": "Pick Your Fabric",
-            "subheading": "<p>Explore our wide range of fabrics, expertly curated and exclusive to us.</p>",
-            "link": ""
-          }
-        },
-        "image_8qVWDj": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/HowItWorks-Customize.png",
-            "heading": "Customize",
-            "subheading": "<p>Design to your specifications—pick your measurements, finish and more.</p>",
-            "link": ""
-          }
-        },
-        "image_6zjkgx": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/HowItWorks-Ready.png",
-            "heading": "Ready In Days",
-            "subheading": "<p>Your custom piece is sustainably made and ships in weeks, not months.</p>",
-            "link": ""
+            "enable_overlay": false,
+            "overlay": "#000",
+            "overlay_opacity": 0.2,
+            "style_text": "style-1",
+            "content_position": "middle-center",
+            "video": "shopify://files/videos/RomanShade-Hero-Video-Desktop.mp4",
+            "desktop_image": "shopify://shop_images/UGC-romanshade-printedcotton-lucie-clay-3x4.jpg",
+            "heading": "The Way Custom Should Be",
+            "graphic_heading": "",
+            "subheading": "",
+            "link": "",
+            "label": ""
           }
         }
       },
       "block_order": [
-        "image_L9ywqa",
-        "image_iyyCfx",
-        "image_8qVWDj",
-        "image_6zjkgx"
+        "video_UxRD3b"
       ],
-      "custom_css": [
-        "@media (min-width: 60rem) {.media.media--contain.media--transparent.media--adapt {max-width: 75%; }}"
-      ],
+      "name": "Hero video",
       "settings": {
-        "section_full_width": "no",
-        "heading": "THE PEPPER PROCESS",
-        "heading_size": "h3",
-        "subheading": "HOW IT WORKS",
-        "link": "",
-        "label": "",
-        "image_ratio": "adapt",
-        "image_order": "image-first",
-        "enable_slider": false,
-        "mobile_columns": "one-half",
-        "desktop_columns": "one-quarter",
-        "card_color_scheme": "background-primary",
-        "show_numerals": true,
-        "color_scheme": "background-tertiary",
-        "hub_section": ""
+        "color_scheme": "background-secondary",
+        "show_dots": true,
+        "show_buttons": false,
+        "autoplay": true,
+        "autoplay_timing": 5
       }
     },
     "image_columns_AJHtmY": {
@@ -127,7 +48,7 @@
         "image_ADViBA": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/section-1.png",
+            "image": "shopify://shop_images/close_up_picture_of_mint_green_chenille_jacquard_fabric_rolled_up_73da0b99-869c-4fca-b577-f91aeba47f43.png",
             "heading": "",
             "subheading": "",
             "link": ""
@@ -136,7 +57,7 @@
         "image_BGe6cD": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/section-2.jpg",
+            "image": "shopify://shop_images/close_up_picture_of_mint_green_chenille_jacquard_fabric_rolled_up-1_254f43cd-99a7-4c27-af1e-4ea938990927.png",
             "heading": "",
             "subheading": "",
             "link": ""
@@ -145,7 +66,7 @@
         "image_jjtFpd": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/section-3.jpg",
+            "image": "shopify://shop_images/close_up_picture_of_mint_green_chenille_jacquard_fabric_rolled_up-2_b76d4315-a6a8-401d-9f3a-eef42f420c21.png",
             "heading": "",
             "subheading": "",
             "link": ""
@@ -158,60 +79,21 @@
         "image_jjtFpd"
       ],
       "settings": {
-        "section_full_width": "fw_no_padding",
-        "heading": "",
+        "section_full_width": "no",
+        "heading": "Your Home, Your Way",
         "heading_size": "h3",
         "subheading": "",
+        "content": "<p>For too long, home design has meant combing through endless websites, rarely finding exactly what you want—but those days are gone. At Pepper, we help you create the dream pieces you can’t find anywhere else. Our simple, seamless approach allows you to customize every detail without the fuss. Because design should be the fun part. Let's go Pepper your home.</p>",
         "link": "",
         "label": "",
         "image_ratio": "adapt",
         "image_order": "image-first",
         "enable_slider": false,
-        "mobile_columns": "one",
+        "mobile_columns": "one-third",
         "desktop_columns": "one-third",
         "card_color_scheme": "background-primary",
         "show_numerals": false,
         "color_scheme": "background-primary",
-        "hub_section": ""
-      }
-    },
-    "simple_cC7cCR": {
-      "type": "simple",
-      "settings": {
-        "heading": "Crafted in the USA Using Globally Sourced Materials",
-        "subheading": "",
-        "content": "<p>With Pepper, you get access to some of the country’s best craftspeople, from the accomplished artists who create our exclusive prints to the trusted American manufacturers who make our products. Their thorough, thoughtful techniques are probably why nearly every Pepper product has a five-star rating. <br/><br/>Additionally, each piece is made-to-order using sustainable, low-waste methods that keep our products in homes and out of landfills.</p>",
-        "link": "https://pepper-home.com/blogs/pep-talk/tagged/behind-the-designs",
-        "label": "BEHIND THE DESIGNS",
-        "invert_text": false,
-        "color_scheme": "background-primary",
-        "hub_section": ""
-      }
-    },
-    "1633918819ab2d18e0": {
-      "type": "image-content",
-      "settings": {
-        "section_full_width": "yes",
-        "word_graphic_width_erin_kelsey": 104,
-        "word_graphic_width_xoxo": 104,
-        "section_heading": "",
-        "section_heading_size": "h2",
-        "heading": "A Letter From Our Founders",
-        "heading_size": "h3",
-        "subheading": "",
-        "content": "<p>We started Pepper because we wanted to make custom feel easy—not exclusive. So we built what we couldn’t find: a streamlined, design-forward way to create pieces that suit your space and your style.  What began with pillows has expanded to window treatments, furniture, wallpaper, and more. Each piece is sustainably made in the U.S. using globally sourced materials and delivered in weeks—so great design doesn’t have to wait.</p>",
-        "signature": "xo, Erin and Kelsey",
-        "signature_image": "shopify://shop_images/xo_Erin_and_Kelsey.png",
-        "signature_image_width": 250,
-        "image": "shopify://shop_images/portrait.jpg",
-        "text_alignment": "left",
-        "desktop_alignment": "left",
-        "mobile_alignment": "first",
-        "color_scheme": "background-secondary",
-        "background_color": "",
-        "link": "",
-        "label": "",
-        "icon_show": "no",
         "hub_section": ""
       }
     },
@@ -292,180 +174,236 @@
         "enable_slider": true,
         "autoplay": true,
         "autoplay_timing": 2,
-        "desktop_per_row": 6,
-        "mobile_per_row": 2,
-        "color_scheme": "background-primary"
+        "desktop_per_row": 5,
+        "mobile_per_row": 3,
+        "color_scheme": "background-secondary"
       }
     },
-    "customer_reviews_simple_qTbzYW": {
-      "type": "customer-reviews-simple",
+    "section_framed_image_text_ykqHHG": {
+      "type": "section-framed-image-text",
+      "name": "Framed image with text",
+      "settings": {
+        "media_position": "left",
+        "background_image": "shopify://shop_images/cb238767562612c5ffea5fcbe6a3cc5ccf8f6e6b_1.jpg",
+        "image": "shopify://shop_images/founders.png",
+        "text_color": "#242524",
+        "heading": "Meet the Founders",
+        "heading_size": "h2",
+        "content": "<p>We started Pepper because we wanted to make custom feel easy—not exclusive. So we built what we couldn’t find: a streamlined, design-forward way to create pieces that suit your space and your style.<br/><br/>What began with pillows has expanded to window treatments, furniture, wallpaper, and more. Each piece is sustainably made in the U.S. using globally sourced materials and delivered in weeks—so great design doesn’t have to wait.</p>"
+      }
+    },
+    "section_rich_text_6GptcC": {
+      "type": "section-rich-text",
       "blocks": {
-        "review_ERhC93": {
-          "type": "review",
+        "subheading_7tfnLW": {
+          "type": "subheading",
           "settings": {
-            "stars": 5,
-            "content": "<p>I had received an outrageous quote for drapes and looked for alternatives and found Pepper Home. I took a chance and I<br/>am so glad I did! The drapes are beautiful, and the fabric is heavy weight and quality.</p>",
-            "source": "LAUREN E."
+            "subheading": "HIGH STANDARDS FOR YOUR HOME",
+            "subheading_font_size": 12,
+            "word_graphic_width": 104,
+            "spacing_between": 16,
+            "spacing_between_mobile": 16
           }
         },
-        "review_4NgFzy": {
-          "type": "review",
+        "heading_PhX7Qr": {
+          "type": "heading",
           "settings": {
-            "stars": 5,
-            "content": "<p>Fabulous service. Pepper Home not only offers beautiful high quality home accents, but also remarkable customer service. Will always use Pepper Home for our interior design projects.</p>",
-            "source": "Marissa S."
+            "heading": "Crafted in the U.S. With Quality Materials From Around the Globe",
+            "heading_tag": "h2",
+            "heading_size": 32,
+            "heading_size_mobile": 24,
+            "heading_width": "500px",
+            "spacing_between": 16,
+            "spacing_between_mobile": 16
           }
         },
-        "review_7fjFzJ": {
-          "type": "review",
+        "text_TdNDmG": {
+          "type": "text",
           "settings": {
-            "stars": 5,
-            "content": "<p>I am so happy with the quality and color of this wallpaper ! It was just installed in my powder room and I’m absolutely obsessed with it!</p>",
-            "source": "Lauren H."
+            "body": "<p>At Pepper, you get access to some of the country’s best craftspeople, from the accomplished artists who create our exclusive prints to the trusted American manufacturers who make our products. Their thorough, thoughtful techniques are probably why nearly every Pepper product has a five-star rating.<br/><br/>Beyond quality, each piece is made-to-order using sustainable, low-waste methods that keep our products in homes and out of&nbsp;landfills. Because Earth belongs to all of us.</p>",
+            "body_font_size": 14,
+            "content_width": "694px",
+            "spacing_between": 16
           }
         },
-        "review_9kGjVY": {
-          "type": "review",
+        "button_yDNwJw": {
+          "type": "button",
           "settings": {
-            "stars": 5,
-            "content": "<p>Arrived quickly, needed no ironing, weights in the lower seams to keep them from blowing about. Clearly made to last. Was between these and more expensive ones from Anthropologie. So glad I chose these.</p>",
-            "source": "Emily W."
-          }
-        },
-        "review_gkPGBf": {
-          "type": "review",
-          "settings": {
-            "stars": 5,
-            "content": "<p>We love these curtains! They are beautiful and functional. They completely black out our room and we get a great night’s rest. </p>",
-            "source": "Casey P."
-          }
-        },
-        "review_RNQqix": {
-          "type": "review",
-          "settings": {
-            "stars": 5,
-            "content": "<p>The Blake wallpaper turned out beautifully. The quality is amazing. It transformed our space.</p>",
-            "source": "Emily G."
-          }
-        },
-        "review_8LiQGm": {
-          "type": "review",
-          "settings": {
-            "stars": 5,
-            "content": "<p>Stunning shower curtain! The snow shower curtain with fern trim is beautiful in my guest bathroom! It is even better than I ever expected!</p>",
-            "source": "Janet L."
-          }
-        },
-        "review_BGpKhg": {
-          "type": "review",
-          "settings": {
-            "stars": 5,
-            "content": "<p>Beautiful and well made! I needed an extra long shower curtain to camouflage an unattractive but perfectly functional shower. This Frida Green works wonderfully. Thank you for providing the perfect solution!</p>",
-            "source": "Lynn M."
-          }
-        },
-        "review_BcLFDx": {
-          "type": "review",
-          "settings": {
-            "stars": 5,
-            "content": "<p>The color combination in this fabric is so playful! I love everything about the pillows I ordered, the quality of the fabric, the custom look, pretty packaging and sweet service.</p>",
-            "source": "Kristy W."
+            "button_label": "shop all",
+            "button_link": "shopify://pages/shop-all",
+            "button_style": "button button--primary",
+            "spacing_between": 0,
+            "spacing_between_mobile": 0
           }
         }
       },
       "block_order": [
-        "review_ERhC93",
-        "review_4NgFzy",
-        "review_7fjFzJ",
-        "review_9kGjVY",
-        "review_gkPGBf",
-        "review_RNQqix",
-        "review_8LiQGm",
-        "review_BGpKhg",
-        "review_BcLFDx"
+        "subheading_7tfnLW",
+        "heading_PhX7Qr",
+        "text_TdNDmG",
+        "button_yDNwJw"
       ],
+      "name": "Rich text",
       "settings": {
-        "heading": "Reviews",
-        "subheading": "",
-        "button_text": "",
-        "button_link": "",
+        "text_alignment": "center",
+        "text_alignment_mobile": "left",
+        "width": "section-width--full-padded",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48,
+        "color_scheme": "background-secondary"
+      }
+    },
+    "section_process_steps_rh7JFt": {
+      "type": "section-process-steps",
+      "blocks": {
+        "step_nPzz6p": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/illustration-pillow-blue-midi-lumbar-base.png",
+            "label": "Step 1:",
+            "title": "<em>Select Your Item</em>",
+            "text": "<p>Design a whole room or start with a single piece. Window treatments, furniture, pillows and more.</p>"
+          }
+        },
+        "step_hrgPbF": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/HowItWorks-Fabric2.png",
+            "label": "Step 2:",
+            "title": "Pick Your Fabric",
+            "text": "<p>Explore our extensive fabric library. Expertly curated and exclusive to us.</p>"
+          }
+        },
+        "step_cdRQ68": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/Trim_Measuring_Tape_copy_2.png",
+            "label": "Step 3:",
+            "title": "Make it Custom",
+            "text": "<p>Designed by you, down to the last detail—measurements, finishes and more.</p>"
+          }
+        },
+        "step_EPhPyQ": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/HowItWorks-Ready.png",
+            "label": "Step 4:",
+            "title": "Ready in Weeks",
+            "text": "<p>Sustainably made, your custom piece ships in weeks, not months.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "step_nPzz6p",
+        "step_hrgPbF",
+        "step_cdRQ68",
+        "step_EPhPyQ"
+      ],
+      "name": "Process steps",
+      "settings": {
+        "subheading": "How it works",
+        "heading": "<em>The Pepper Process</em>",
+        "color_scheme": "custom",
+        "custom_background": "#fdfcf8",
+        "padding_top": 120,
+        "padding_bottom": 120,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "hero_video_WgmgyL": {
+      "type": "hero-video",
+      "blocks": {
+        "video_DdMYtd": {
+          "type": "video",
+          "settings": {
+            "enable_overlay": false,
+            "overlay": "#000",
+            "overlay_opacity": 0.2,
+            "style_text": "style-1",
+            "content_position": "middle-center",
+            "video": "shopify://files/videos/RomanShade-Inside-Flat-Solid-Linen-Flour.mp4",
+            "desktop_image": "shopify://shop_images/UGC-romanshade-printedcotton-lucie-clay-3x4.jpg",
+            "heading": "Brand Video",
+            "graphic_heading": "",
+            "subheading": "",
+            "link": "",
+            "label": ""
+          }
+        }
+      },
+      "block_order": [
+        "video_DdMYtd"
+      ],
+      "disabled": true,
+      "name": "Hero video",
+      "settings": {
         "color_scheme": "background-secondary",
-        "show_dots": false,
-        "show_buttons": true,
-        "hub_section": ""
+        "show_dots": true,
+        "show_buttons": false,
+        "autoplay": true,
+        "autoplay_timing": 5
       }
     },
-    "image_columns_with_hover_R3RwtL": {
-      "type": "image-columns-with-hover",
+    "section_text_with_icon_column_yBBfgy": {
+      "type": "section-text-with-icon-column",
       "blocks": {
-        "image_JyU8jP": {
-          "type": "image",
+        "column_tUqKLc": {
+          "type": "column",
           "settings": {
-            "image": "shopify://shop_images/customer-photos.png",
-            "image_text": "shopify://shop_images/free.png",
-            "text_in_image": "Design help",
-            "heading": "GET THE EXPERT HELP YOU NEED, FREE OF CHARGE",
-            "subheading": "",
-            "link": "shopify://pages/design-assistance"
+            "icon": "shopify://shop_images/Fabric_Swatches-Annabelle-Louisa_1e28acfa-8f21-4335-a4ff-9ba1321f1f5c_png.png",
+            "image_width": 140,
+            "title": "Order Swatches",
+            "content": "Try before you buy to make sure\nyour choice is solid.",
+            "link_text": "ORDER",
+            "link_url": "shopify://collections/swatches-samples"
           }
         },
-        "image_3wnrti": {
-          "type": "image",
+        "column_dCgwjm": {
+          "type": "column",
           "settings": {
-            "image": "shopify://shop_images/resources.png",
-            "image_text": "shopify://shop_images/design_7c47a998-ea3a-40ce-853e-9cfe24310e83.png",
-            "text_in_image": "Resources",
-            "heading": "HELPFUL RESOURCES FOR EVERY PROJECT",
-            "subheading": "",
-            "link": "shopify://pages/design-hub"
+            "icon": "shopify://shop_images/Trim-Pillows-2_png.png",
+            "image_width": 140,
+            "title": "Get Design Assistance",
+            "content": "Expert guidance for your space—on the house.",
+            "link_text": "BEGIN",
+            "link_url": "shopify://pages/design-assistance"
           }
         },
-        "image_xYhxeG": {
-          "type": "image",
+        "column_cqf3yd": {
+          "type": "column",
           "settings": {
-            "image": "shopify://shop_images/customer-photos-3.png",
-            "image_text": "shopify://shop_images/shop_101b0d4e-9575-41ed-9016-41e2e6d9a45e.png",
-            "text_in_image": "Customer photos",
-            "heading": "SEE HOW OUR CUSTOMERS HAVE PEPPERED THEIR HOMES",
-            "subheading": "",
-            "link": "shopify://pages/justaddpepper"
+            "icon": "shopify://shop_images/headboards.png",
+            "image_width": 140,
+            "title": "View Product Guides",
+            "content": "Get all the answers—from customization to measuring.",
+            "link_text": "EXPLORE",
+            "link_url": "shopify://pages/design-hub"
           }
         }
       },
       "block_order": [
-        "image_JyU8jP",
-        "image_3wnrti",
-        "image_xYhxeG"
+        "column_tUqKLc",
+        "column_dCgwjm",
+        "column_cqf3yd"
       ],
+      "name": "Text with icon column",
       "settings": {
-        "section_full_width": "fw_has_padding",
-        "heading": "",
-        "heading_size": "h3",
-        "subheading": "",
-        "link": "",
-        "label": "",
-        "image_ratio": "adapt",
-        "image_order": "image-first",
-        "enable_slider": false,
-        "mobile_columns": "one",
-        "desktop_columns": "one-third",
-        "card_color_scheme": "background-primary",
-        "show_numerals": false,
-        "color_scheme": "background-primary",
-        "hub_section": ""
+        "background_color": "",
+        "fullwidth": false
       }
     }
   },
   "order": [
-    "main",
-    "simple_NamCqc",
-    "1633918724f7347cb1",
-    "image_columns_fGieCa",
+    "hero_video_xQWrja",
     "image_columns_AJHtmY",
-    "simple_cC7cCR",
-    "1633918819ab2d18e0",
     "image_grid_QtNG6w",
-    "customer_reviews_simple_qTbzYW",
-    "image_columns_with_hover_R3RwtL"
+    "section_framed_image_text_ykqHHG",
+    "section_rich_text_6GptcC",
+    "section_process_steps_rh7JFt",
+    "hero_video_WgmgyL",
+    "section_text_with_icon_column_yBBfgy"
   ]
 }

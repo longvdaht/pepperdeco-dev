@@ -15,6 +15,7 @@ class EmbroideryOptions extends HTMLElement {
 
     this.inputs = {
       embroideryBuy: this.querySelector("#embroidery_price"),
+      embroideryCtaLabel: this.querySelector("#embroidery_cta_label"),
       productForm: document.querySelector("product-form")?.form,
       customizedImage: this.querySelector(
         'input[name="properties[_customized_image]"]'
@@ -39,6 +40,15 @@ class EmbroideryOptions extends HTMLElement {
       maxWidth: this.querySelector('input[name="properties[_Max Width]"]'),
       maxHeight: this.querySelector('input[name="properties[_Max Height]"]'),
     };
+
+    // Step guard: personalization, thread color and confirmation stay locked
+    // until embroidery type + typeface are selected.
+    this.stepLockedSelector =
+      '.product-form__input.personalization input[type="text"], [data-dropdown-key="embroidery-color"] [data-dropdown-trigger], .thread-options, .product-form__input.confirmation';
+    this.handleLockedInteraction = this.handleLockedInteraction.bind(this);
+    this.addEventListener("click", this.handleLockedInteraction, true);
+    this.addEventListener("focusin", this.handleLockedInteraction, true);
+    this.addEventListener("change", this.handleLockedInteraction, true);
 
     this.addEventListener("change", this.handleChange);
     this.inputs?.personalization?.addEventListener(
@@ -1338,6 +1348,198 @@ class EmbroideryOptions extends HTMLElement {
     this.setOptionLegends();
     this.setPersonalizationText();
     this.unsetPersonalizationUrl();
+    this.handleStepError();
+  }
+
+  getStepLock() {
+    if (!this.getEmbroideryType()) return "type";
+    if (!this.getTypeface()) return "typeface";
+    return null;
+  }
+
+  updateStepLock() {
+    const lock = this.getStepLock();
+    if (this.inputs.personalization) {
+      this.inputs.personalization.readOnly = !!lock;
+    }
+    if (lock) {
+      // thread color accordion can't stay open while locked
+      const colorDropdown = this.querySelector('[data-dropdown-key="embroidery-color"]');
+      if (colorDropdown?.isOpen) colorDropdown.close();
+    } else {
+      this.handleStepError();
+    }
+  }
+
+  getStepMessage(key, fallback) {
+    return this.dataset[key] || fallback;
+  }
+
+  // First option still missing, in the order the customer fills the form
+  // (confirmation excluded). Returns { message, dropdownKey } or null.
+  getFirstMissingStep() {
+    const typeLock = this.getStepLock();
+    if (typeLock === "type") {
+      return {
+        message: this.getStepMessage("errorType", "Please select: embroidery type"),
+        dropdownKey: "embroidery-type",
+      };
+    }
+    if (typeLock === "typeface") {
+      return {
+        message: this.getStepMessage("errorTypefaceFirst", "Please select: typeface"),
+        dropdownKey: "embroidery-type",
+      };
+    }
+
+    const personalization = this.inputs.personalization;
+    if (personalization) {
+      const value = personalization.value.trim();
+      const pattern = personalization.getAttribute("pattern");
+      if (!value || (pattern && !new RegExp(`^(?:${pattern})$`).test(personalization.value))) {
+        return {
+          message: this.getStepMessage("errorPersonalization", "Please enter: personalization"),
+          dropdownKey: "embroidery-type",
+        };
+      }
+    }
+
+    if (this.inputs.colors.length && !this.getColor()) {
+      return {
+        message: this.getStepMessage("errorThreadColor", "Please select: thread color"),
+        dropdownKey: "embroidery-color",
+      };
+    }
+
+    const trimSides = this.querySelectorAll('[name="trim-side-proxy"]');
+    const trimSideChecked = this.querySelector('[name="trim-side-proxy"]:checked');
+    if (trimSides.length && !trimSideChecked) {
+      return {
+        message: this.getStepMessage("errorTrimLocation", "Please select: trim location"),
+        dropdownKey: "piping-radios-embroidery",
+      };
+    }
+
+    const trims = this.querySelectorAll('[name="trim-proxy"]');
+    const trimChecked = this.querySelector('[name="trim-proxy"]:checked');
+    if (
+      trims.length &&
+      (!trimChecked ||
+        (trimSideChecked &&
+          trimSideChecked.value.toLowerCase() != "none" &&
+          trimChecked.value.toLowerCase() == "none"))
+    ) {
+      return {
+        message: this.getStepMessage("errorTrimStyle", "Please select: trim style"),
+        dropdownKey: "piping-radios-embroidery",
+      };
+    }
+
+    return null;
+  }
+
+  openStepDropdown(dropdownKey) {
+    const dropdown = this.querySelector(`[data-dropdown-key="${dropdownKey}"]`);
+    if (dropdown && typeof dropdown.open === "function" && !dropdown.isOpen) {
+      dropdown.open(false);
+    }
+  }
+
+  // Confirmation can't stay checked while an earlier option is missing
+  syncConfirmation() {
+    if (this.inputs.confirmation?.checked && this.getFirstMissingStep()) {
+      this.inputs.confirmation.checked = false;
+    }
+  }
+
+  handleLockedInteraction(e) {
+    if (!this.querySelector('input[name="properties[_Embroidery]"][value="true"]')?.checked) return;
+    const target = e.target;
+    if (!target?.closest || !target.closest(this.stepLockedSelector)) return;
+
+    let missing;
+    if (target.closest(".product-form__input.confirmation")) {
+      // unchecking is always allowed. A click/change on the checkbox itself
+      // has already toggled it, so its previous state is the opposite.
+      const box = this.inputs.confirmation;
+      if (!box) return;
+      const wasChecked =
+        e.type === "change" || (e.type === "click" && target === box)
+          ? !box.checked
+          : box.checked;
+      if (wasChecked) return;
+      missing = this.getFirstMissingStep();
+    } else {
+      const lock = this.getStepLock();
+      if (lock) {
+        missing = {
+          message:
+            lock === "type"
+              ? this.getStepMessage("errorTypeFirst", "Please select: embroidery type first")
+              : this.getStepMessage("errorTypefaceFirst", "Please select: typeface"),
+          dropdownKey: "embroidery-type",
+          inline: true,
+        };
+      }
+    }
+    if (!missing) return;
+
+    if (e.type === "click") {
+      // blocks checking a swatch / the confirmation checkbox
+      e.preventDefault();
+      e.stopPropagation();
+    } else if (e.type === "change") {
+      // fallback (e.g. keyboard selection): revert the change
+      e.stopPropagation();
+      if (target.type === "checkbox") target.checked = false;
+      if (target.type === "radio") {
+        target.checked = false;
+        const none = this.querySelector(`input[name="${target.name}"][value=""]`);
+        if (none) none.checked = true;
+      }
+    } else if (e.type === "focusin") {
+      // only the text field reacts on focus; radios/checkbox react on click
+      if (target !== this.inputs.personalization) return;
+      target.blur();
+    }
+
+    this.handleStepError(missing.message, !!missing.inline);
+    this.openStepDropdown(missing.dropdownKey);
+  }
+
+  handleStepError(errorMessage = false, inline = false) {
+    // Embroidery type / typeface step errors (inline = true) show under the
+    // Typeface heading on mobile. Everything else uses the shared error
+    // message above the add to cart button.
+    const inlineWrapper = this.querySelector(".embroidery-step-error");
+    const showInline = !!errorMessage && inline && this.mobile && !!inlineWrapper;
+
+    if (inlineWrapper) {
+      inlineWrapper.toggleAttribute("hidden", !showInline);
+      if (showInline) {
+        inlineWrapper.querySelector(".embroidery__error-message").textContent = errorMessage;
+      }
+    }
+
+    if (errorMessage) {
+      // only one error visible at a time
+      this.handleErrorMessage(showInline ? false : errorMessage);
+      this.stepErrorShown = true;
+    } else if (this.stepErrorShown) {
+      this.handleErrorMessage();
+      this.stepErrorShown = false;
+    }
+  }
+
+  setTypeDropdownDefault() {
+    // Desktop: expanded by default. Mobile: collapsed by default.
+    const typeDropdown = this.querySelector('[data-dropdown-key="embroidery-type"]');
+    if (!typeDropdown || typeof typeDropdown.open !== "function") return;
+    if (this.mobile) {
+      if (typeDropdown.isOpen) typeDropdown.close();
+    } else if (!typeDropdown.isOpen) {
+      typeDropdown.open(false);
+    }
   }
 
   setup() {
@@ -1359,10 +1561,19 @@ class EmbroideryOptions extends HTMLElement {
     this.setPillowImage();
     this.setTrimRadio();
     this.updatePrice();
+    this.handleStepError();
+    this.updateStepLock();
+    this.setTypeDropdownDefault();
   }
 
   handleChange(e) {
     if (!this.querySelector('input[name="properties[_Embroidery]"][value="true"]')?.checked) return;
+    if (
+      e?.target?.name === "properties[_Embroidery Type]" ||
+      e?.target?.name === "properties[Typeface]"
+    ) {
+      this.handleStepError();
+    }
     this.querySelector('.product-form__input.type-options').classList.remove('hidden');
     let measurements;
     if (this.getEmbroideryType() === "Monogram") {
@@ -1424,6 +1635,19 @@ class EmbroideryOptions extends HTMLElement {
 
     this.setOptionLegends();
     this.setHelperText();
+    this.updateStepLock();
+    this.syncConfirmation();
+
+    // Ludlow (text only) / Cornelia (monogram only) get unselected when the
+    // embroidery type switches: tell the customer why personalization locked.
+    if (this.typefaceWasReset) {
+      this.typefaceWasReset = false;
+      this.handleStepError(
+        this.getStepMessage("errorTypefaceFirst", "Please select: typeface"),
+        true
+      );
+      this.openStepDropdown("embroidery-type");
+    }
 
     if (
       !!!e ||
@@ -1436,7 +1660,7 @@ class EmbroideryOptions extends HTMLElement {
     }
   }
 
-  setTypefaces(type = "monogram") {
+  setTypefaces(type) {
     // Determines which typesfaces to show for text/monogram
     // Also controls background images for labels/radio buttons
     this.inputs.typefaces.forEach((input) => {
@@ -1450,6 +1674,7 @@ class EmbroideryOptions extends HTMLElement {
         (this.getTypeface() == "Cornelia" && type == "text") ||
         (this.getTypeface() == "Ludlow" && type == "monogram")
       ) {
+        if (input.checked) this.typefaceWasReset = true;
         input.checked = false;
       }
       if (!backgroundImage) return;
@@ -1468,7 +1693,10 @@ class EmbroideryOptions extends HTMLElement {
     // 1. Type dropdown trigger (Monogram / Text)
     const typeSelected = this.querySelector("#type-selected");
     if (typeSelected) {
-      typeSelected.textContent = this.getEmbroideryType() || "Monogram";
+      console.log(1234, this.getEmbroideryType())
+      typeSelected.innerHTML = this.getEmbroideryType() 
+        ? this.getEmbroideryType() 
+        : `<span class="option-not-selected">${window.cartStrings.selectType}</span>`;
     }
 
     // 2. Thread color dropdown trigger + swatch
@@ -1477,7 +1705,7 @@ class EmbroideryOptions extends HTMLElement {
     if (trimOptionSelected) {
       trimOptionSelected.innerHTML = this.getColor()
         ? this.getColor()
-        : `<span class="option-not-selected">${window.cartStrings.notSelected}</span>`;
+        : `<span class="option-not-selected">${window.cartStrings.selectThreadColor}</span>`;
     }
 
     const threadSwatch = this.querySelector("[data-thread-color]");
@@ -1801,6 +2029,15 @@ class EmbroideryOptions extends HTMLElement {
           100
       )
       .replace(".00", "")}`;
+
+    // Same pre-order text as the PDP ATC button (getPreOrderEta in global.js)
+    if (this.inputs.embroideryCtaLabel) {
+      const preOrderText =
+        typeof getPreOrderEta === "function"
+          ? getPreOrderEta(getSelectedTrimValues())
+          : null;
+      this.inputs.embroideryCtaLabel.textContent = preOrderText || "Add to cart";
+    }
   }
 
   getEmbroideryType() {
@@ -1906,33 +2143,52 @@ class EmbroideryOptions extends HTMLElement {
     this.toggleLoading();
     const valid = this.inputs.productForm.reportValidity();
     if (valid) {
-      if (!window.html2canvas) return;
+      const submitForm = () => {
+        document
+          .querySelector("product-form")
+          .form.dispatchEvent(
+            new Event("submit", { bubbles: true, cancelable: true })
+          );
+      };
+      // Without the library, add to cart anyway; the cart falls back to the product image
+      if (!window.html2canvas) {
+        submitForm();
+        return;
+      }
       let scale = 1;
       if (!this.mobile) {
         scale = 0.5;
       }
+      const target = document.querySelector("image-wrapper");
       const config = {
         logging: false,
         scale: scale,
+        // html2canvas clones the whole page, which re-runs custom element
+        // constructors (variant-radios, quantity-input...) on empty clones and
+        // throws. Only clone the preview, its ancestors, and stylesheets
+        // (embroidery-webfonts.css is linked inside the section).
+        ignoreElements: (element) => {
+          if (["HEAD", "LINK", "STYLE"].includes(element.tagName)) return false;
+          if (element.closest("head")) return false;
+          return !(element.contains(target) || target.contains(element));
+        },
         // ignoreElements: function (element) {
         //   if (element.id === 'shopify-section-announcement-bar' || element.id === 'shopify-section-header' || element.id === 'shopify-section-template--15236217372732__1644249423261db1b8' || element.id === 'shopify-section-template--15236217372732__product-recommendations' || element.id === 'shopify-section-template--15236217372732__1633988363790b2161' || element.id === 'shopify-section-template--15236217372732__163398841244446eb7' || element.id === 'shopify-section-footer') {
         //     return false;
         //   }
         // }
       };
-      html2canvas(document.querySelector("image-wrapper"), config)
+      html2canvas(target, config)
         .then((canvas) => {
           return this.setupFileInput(
             this.dataURItoBlob(canvas.toDataURL("image/png"))
           );
         })
-        .then(() => {
-          document
-            .querySelector("product-form")
-            .form.dispatchEvent(
-              new Event("submit", { bubbles: true, cancelable: true })
-            );
-        });
+        .catch((error) => {
+          // Never leave the shopper stuck on "Adding to cart..." if the preview fails
+          console.error("Embroidery preview capture failed", error);
+        })
+        .then(submitForm);
     } else {
       this.toggleLoading();
       this.openRequiredDropdowns();
@@ -1986,117 +2242,21 @@ class EmbroideryOptions extends HTMLElement {
 
   validationOptions() {
     this.handleErrorMessage();
+    this.stepErrorShown = false;
+    this.querySelector(".embroidery-step-error")?.setAttribute("hidden", "");
 
-    const typeDropdown = document.querySelector('[data-dropdown-key="embroidery-type"]');
-    this.type = document.querySelectorAll(
-      '[name="properties[_Embroidery Type]"]'
-    );
-    if (this.type.length) {
-      this.typeChecked = document.querySelector(
-        '[name="properties[_Embroidery Type]"]:checked'
-      );
-      if (!this.typeChecked || this.typeChecked.value === '') {
-        this.handleErrorMessage('Please select: embroidery type');
-        if (typeDropdown && !typeDropdown.isOpen) {
-          typeDropdown.open();
-        }
-        return false;
-      }
-    }
-
-    this.typeFaces = document.querySelectorAll(
-      '[name="properties[Typeface]"]'
-    );
-    if (this.typeFaces.length) {
-      this.typeFaceChecked = document.querySelector(
-        '[name="properties[Typeface]"]:checked'
-      );
-      if (!this.typeFaceChecked) {
-        this.handleErrorMessage('Please select: embroidery typeface');
-        if (typeDropdown && !typeDropdown.isOpen) {
-          typeDropdown.open();
-        }
-        return false;
-      }
-    }
-    
-    this.personalization = document.querySelector(
-      '[name="properties[Personalization]"]'
-    );
-    if (this.personalization.value === '') {
-      this.handleErrorMessage('Please enter: personalization');
-      if (typeDropdown && !typeDropdown.isOpen) {
-        typeDropdown.open();
-      }
+    const missing = this.getFirstMissingStep();
+    if (missing) {
+      this.handleErrorMessage(missing.message);
+      this.openStepDropdown(missing.dropdownKey);
       return false;
-    }
-
-    this.embroideryColor = document.querySelectorAll(
-      '[name="properties[Embroidery Color]"]'
-    );
-    if (this.embroideryColor.length) {
-      this.embroideryColorChecked = document.querySelector(
-        '[name="properties[Embroidery Color]"]:checked'
-      );
-      const colorDropdown = document.querySelector('[data-dropdown-key="embroidery-color"]');
-      if (!this.embroideryColorChecked) {
-        this.handleErrorMessage('Please select: thread color');
-        if (colorDropdown && !colorDropdown.isOpen) {
-          colorDropdown.open();
-        }
-        return false;
-      }
-    }
-
-    const trimDropdown = document.querySelector('[data-dropdown-key="piping-radios-embroidery"]');
-    this.trimLocationProxy = document.querySelectorAll(
-      '[name="trim-side-proxy"]'
-    );
-    if (this.trimLocationProxy.length) {
-      this.trimLocationProxyChecked = document.querySelector(
-        '[name="trim-side-proxy"]:checked'
-      );
-      
-      if (!this.trimLocationProxyChecked) {
-        this.handleErrorMessage('Please select: trim location');
-        if (trimDropdown && !trimDropdown.isOpen) {
-          trimDropdown.open();
-        }
-        return false;
-      }
-    }
-
-    this.trimProxy = document.querySelectorAll(
-      '[name="trim-proxy"]'
-    );
-    if (this.trimProxy.length) {
-      this.trimProxyChecked = document.querySelector(
-        '[name="trim-proxy"]:checked'
-      );
-      if (!this.trimProxyChecked) {
-        this.handleErrorMessage('Please select: trim style');
-        if (trimDropdown && !trimDropdown.isOpen) {
-          trimDropdown.open();
-        }
-        return false;
-      }
-    }
-
-    if (this.trimLocationProxy.length && this.trimProxy.length) {
-      if (this.trimLocationProxyChecked.value.toLowerCase() != 'none' && this.trimProxyChecked.value.toLowerCase() == 'none') {
-        this.handleErrorMessage('Please select: trim style');
-        if (trimDropdown && !trimDropdown.isOpen) {
-          trimDropdown.open();
-        }
-        return false;
-      }
     }
 
     this.confirmation = document.querySelector(
       '#embroidery-confirmation[name="properties[_Embroidery Acknowledgement]"]'
     );
     if (!this.confirmation.checked) {
-      this.handleErrorMessage('Please check: confirmation');
+      this.handleErrorMessage(this.getStepMessage("errorConfirmation", "Please check: confirmation"));
       return false;
     }
     

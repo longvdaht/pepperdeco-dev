@@ -213,7 +213,27 @@
                 {% assign hide_pricing_filter = true %}
               {% endif %}
 
-              {% unless hide_filter_color or hide_filter_fabric or hide_filter_type or hide_filter_material or hide_trim_filter or hide_filter_silhouette or hide_kidscolor_filter or hide_pricing_filter%}
+              {% assign hide_weight_group_filter = false %}
+              {% if section.settings.hide_weight_group_filter and filter.param_name contains 'weight_group' %}
+                {% assign hide_weight_group_filter = true %}
+              {% endif %}
+
+              {% assign hide_firmness_filter = false %}
+              {% if section.settings.hide_firmness_filter and filter.param_name contains 'firmness' %}
+                {% assign hide_firmness_filter = true %}
+              {% endif %}
+
+              {% unless hide_filter_color 
+                        or hide_filter_fabric 
+                        or hide_filter_type 
+                        or hide_filter_material 
+                        or hide_trim_filter 
+                        or hide_filter_silhouette 
+                        or hide_kidscolor_filter 
+                        or hide_pricing_filter
+                        or hide_weight_group_filter
+                        or hide_firmness_filter
+                %}
                 {% case filter.type %}
                   {% when 'boolean', 'list' %}
                     <details
@@ -699,7 +719,27 @@
                     {% assign hide_pricing_filter = true %}
                   {% endif %}
 
-                  {% unless hide_filter_color or hide_filter_fabric or hide_filter_type or hide_filter_material or hide_trim_filter or hide_filter_silhouette or hide_kidscolor_filter or hide_pricing_filter %}
+                  {% assign hide_weight_group_filter = false %}
+                  {% if section.settings.hide_weight_group_filter and filter.param_name contains 'weight_group' %}
+                    {% assign hide_weight_group_filter = true %}
+                  {% endif %}
+
+                  {% assign hide_firmness_filter = false %}
+                  {% if section.settings.hide_firmness_filter and filter.param_name contains 'firmness' %}
+                    {% assign hide_firmness_filter = true %}
+                  {% endif %}
+
+                  {% unless hide_filter_color 
+                            or hide_filter_fabric 
+                            or hide_filter_type 
+                            or hide_filter_material 
+                            or hide_trim_filter 
+                            or hide_filter_silhouette 
+                            or hide_kidscolor_filter 
+                            or hide_pricing_filter 
+                            or hide_weight_group_filter
+                            or hide_firmness_filter
+                  %}
                     {% case filter.type %}
                       {% when 'boolean', 'list' %}
                         <details

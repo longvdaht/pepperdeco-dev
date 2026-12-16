@@ -1,0 +1,137 @@
+/* Framed image with text.
+
+   Two halves of equal height: a photo inset into a patterned frame, and a
+   coloured panel holding the copy. The frame is the half that has a size of its
+   own - it is as tall as the photo plus the inset - and the panel stretches to
+   match it, which is why neither half is given a height here. */
+
+.framed-image-text {
+  --frame-inset: 10%;
+  --panel-padding-block: 4.8rem;
+  --panel-padding-inline: 3.2rem;
+
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .framed-image-text {
+    /* Matching the design: the photo is inset by 12% of the frame, and the copy
+       sits 16% in from both edges of its panel. */
+    --frame-inset: 12%;
+    --panel-padding-block: 8rem;
+    --panel-padding-inline: 16%;
+
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* The frame is first in the markup so that mobile stacks it on top without
+     any reordering; putting the media on the right is a desktop-only flip. */
+  .framed-image-text--media-right .framed-image-text__frame {
+    order: 2;
+  }
+}
+
+.framed-image-text__frame {
+  position: relative;
+  padding: 4rem;
+}
+
+/* The pattern is the backdrop the photo is laid on, so it covers the whole
+   half - including behind the photo - and is cropped rather than fitted. */
+.framed-image-text__pattern {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.framed-image-text__pattern img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* In flow, and shown whole: its height is what makes the section as tall as it
+   is, and cropping it would lose part of the picture the section is about. */
+.framed-image-text__photo {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.framed-image-text__photo img,
+.framed-image-text__photo.placeholder-svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.framed-image-text__photo img {
+  aspect-ratio: 313/400;
+  object-fit: cover;
+}
+
+.framed-image-text__panel {
+  background-color: rgba(var(--color-base-button-background), .5);
+  color: var(--panel-text, rgb(var(--color-base-text)));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4.8rem 1.6rem;
+}
+
+.framed-image-text__heading {
+  color: inherit;
+  margin: 0 0 4rem;
+} 
+
+.framed-image-text__content {
+  font-weight: 400;
+  line-height: 150%;
+  letter-spacing: 0;
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+/* A richtext brings its own paragraph margins, and the ones at the ends would
+   double up with the panel's padding. */
+.framed-image-text__content > *:first-child {
+  margin-top: 0;
+}
+
+.framed-image-text__content > *:last-child {
+  margin-bottom: 0;
+}
+
+.framed-image-text__content p {
+  margin: 0 0 2.4rem;
+}
+
+.framed-image-text__content a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+
+@media (min-width: 40em) {
+  .framed-image-text__panel-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  .framed-image-text__heading {
+    margin-bottom: 1.6rem;
+  }
+}
+
+@media (min-width: 60em) {
+  .framed-image-text__frame {
+    padding: 8rem;
+  }
+
+  .framed-image-text__photo img {
+    aspect-ratio: 560/740;
+  }
+}

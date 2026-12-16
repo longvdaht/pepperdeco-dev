@@ -165,6 +165,13 @@
   aspect-ratio: 3/4;
   object-fit: cover;
 }
+.template-page-about .hero-video .media {
+  aspect-ratio: 393/480;
+}
+.template-page-about .section-hero-carousel .video-content-wrapper .heading {
+  color: rgb(var(--color-black-button));
+  margin-bottom: 0;
+}
 .section-hero-carousel .media--type-video .media:before {
     content: '';
     width: 100%;
@@ -293,6 +300,9 @@
     max-width: 293px;
     margin-left: 0;
   }
+  .template-page-about .hero-video .media {
+    aspect-ratio: 1440/650;
+  }
 }
 @media (min-width: 991px) {
   .section-hero-carousel .video-content-wrapper,
@@ -305,4 +315,73 @@
   .section-hero-carousel .carousel-cell.style-2 .video-content-wrapper {
     padding: 8rem;
   }
+}
+
+/* Content position (the `content_position` block setting). A slide left on
+   "From text style" carries none of these classes and keeps the position its
+   text style gives it, so nothing already published moves.
+
+   The cell holds the choice as custom properties and the wrapper reads them,
+   which keeps this to one rule per position. It has to sit at the end of the
+   file: the style-2 rules above place the content too, at the same specificity,
+   and a merchant's choice is meant to win over them - at every breakpoint,
+   which is why these are outside any media query. */
+.section-hero-carousel .carousel-cell.content-position .video-content-wrapper {
+  top: var(--content-top, auto);
+  right: 0;
+  bottom: var(--content-bottom, auto);
+  left: 0;
+  width: auto;
+  transform: translateY(var(--content-shift-y, 0));
+  text-align: var(--content-align, left);
+}
+
+/* The sub heading and the graphic heading are boxes narrower than the wrapper,
+   so their own margins are what carry them across - text-align cannot. */
+.section-hero-carousel .carousel-cell.content-position .video-content-wrapper .subheading,
+.section-hero-carousel .carousel-cell.content-position .video-content-wrapper .svg-wrapper svg {
+  margin-left: var(--content-margin-left, 0);
+  margin-right: var(--content-margin-right, auto);
+}
+
+/* The graphic heading is scaled up, so it grows away from whichever corner it
+   is pinned to rather than off the edge of the slide. */
+.section-hero-carousel .carousel-cell.content-position .video-content-wrapper .svg-wrapper svg {
+  transform-origin: var(--content-origin-y, bottom) var(--content-origin-x, left);
+}
+
+.section-hero-carousel .carousel-cell.content-y-top {
+  --content-top: 0;
+  --content-origin-y: top;
+}
+
+.section-hero-carousel .carousel-cell.content-y-middle {
+  --content-top: 50%;
+  --content-shift-y: -50%;
+  --content-origin-y: center;
+}
+
+.section-hero-carousel .carousel-cell.content-y-bottom {
+  --content-bottom: 0;
+}
+
+.section-hero-carousel .carousel-cell.content-x-left {
+  --content-align: left;
+  --content-margin-left: 0;
+  --content-margin-right: auto;
+  --content-origin-x: left;
+}
+
+.section-hero-carousel .carousel-cell.content-x-center {
+  --content-align: center;
+  --content-margin-left: auto;
+  --content-margin-right: auto;
+  --content-origin-x: center;
+}
+
+.section-hero-carousel .carousel-cell.content-x-right {
+  --content-align: right;
+  --content-margin-left: auto;
+  --content-margin-right: 0;
+  --content-origin-x: right;
 }

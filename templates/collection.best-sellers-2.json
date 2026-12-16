@@ -239,6 +239,16 @@
             "override_url": "",
             "trigger_filter_click": "type:bench"
           }
+        },
+        "featured_collection_eCQQyJ": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "",
+            "image": "shopify://shop_images/Ottoman-Marlow-Lucie.png",
+            "collection_title": "Ottomans",
+            "override_url": "",
+            "trigger_filter_click": "type:ottoman"
+          }
         }
       },
       "block_order": [
@@ -252,7 +262,8 @@
         "featured_collection_WxhAAm",
         "featured_collection_npGDwU",
         "featured_collection_aLqEGC",
-        "featured_collection_QjJY6a"
+        "featured_collection_QjJY6a",
+        "featured_collection_eCQQyJ"
       ],
       "name": "Collection list small",
       "settings": {
@@ -298,7 +309,8 @@
         "hide_trim_filter": true,
         "hide_filter_silhouette": true,
         "hide_kidscolor_filter": true,
-        "hide_pricing_filter": true,
+        "hide_pricing_filter": false,
+        "hide_weight_group_filter": true,
         "enable_sorting": true,
         "enable_grid_view_mobile": true,
         "columns_mobile": "2",
@@ -350,6 +362,7 @@
         "hide_filter_silhouette": true,
         "hide_kidscolor_filter": true,
         "hide_pricing_filter": true,
+        "hide_weight_group_filter": true,
         "enable_grid_view_mobile": true,
         "mobile_columns": "one-half",
         "desktop_columns": "one-third",
@@ -357,60 +370,6 @@
         "padding_bottom": 36,
         "padding_top_mobile": 12,
         "padding_bottom_mobile": 0
-      }
-    },
-    "163284582776ee348a": {
-      "type": "ugc-images",
-      "blocks": {
-        "163284582776ee348a-1": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Molly-Basile-5_eaff7e7a-5c28-4c07-bf77-2f207cb220a3.png",
-            "heading": "",
-            "link": "https://pepper-home.com/pages/justaddpepper?collection=product&gallery=pillows"
-          }
-        },
-        "163284582776ee348a-3": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/KristenChambless4_90c15d0c-ee48-4dec-85ae-24e98d6d948b.png",
-            "heading": "",
-            "link": "shopify://pages/justaddpepper"
-          }
-        },
-        "163284582776ee348a-0": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Oyster-Creek-1_d545db3f-7677-4d25-a6b8-24767f9ae67a.png",
-            "heading": "",
-            "link": "https://pepper-home.com/pages/justaddpepper?collection=room&gallery=living"
-          }
-        },
-        "163284582776ee348a-2": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Kevin-OGara-6.png",
-            "heading": "",
-            "link": "https://pepper-home.com/pages/justaddpepper?collection=room&gallery=bedroom"
-          }
-        }
-      },
-      "block_order": [
-        "163284582776ee348a-1",
-        "163284582776ee348a-3",
-        "163284582776ee348a-0",
-        "163284582776ee348a-2"
-      ],
-      "settings": {
-        "apply_new_style": true,
-        "section_full_width": "no",
-        "is_slider": false,
-        "heading": "Just Add Pepper",
-        "subheading": "Click to shop customer photos",
-        "label_view_all": "",
-        "link_view_all": "",
-        "background_color": "#f3f1ec",
-        "hub_section": ""
       }
     },
     "section_text_with_icon_column_mgXRry": {
@@ -460,6 +419,60 @@
         "background_color": "",
         "fullwidth": false
       }
+    },
+    "ugc_images_fXBXJk": {
+      "type": "ugc-images",
+      "blocks": {
+        "image_xwriyj": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/StyledImage-UGC-romanshades-printedlinen-florence-harbor-_brookellawrence-6.jpg",
+            "heading": "",
+            "link": ""
+          }
+        },
+        "image_WWLwaj": {
+          "type": "image",
+          "settings": {
+            "heading": "",
+            "link": ""
+          }
+        },
+        "image_FxVBeh": {
+          "type": "image",
+          "settings": {
+            "heading": "",
+            "link": ""
+          }
+        },
+        "image_43PrkH": {
+          "type": "image",
+          "settings": {
+            "heading": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "image_xwriyj",
+        "image_WWLwaj",
+        "image_FxVBeh",
+        "image_43PrkH"
+      ],
+      "disabled": true,
+      "name": "#JustAddPepper",
+      "settings": {
+        "apply_new_style": false,
+        "section_full_width": "no",
+        "is_slider": false,
+        "heading": "Designed by Us, Styled by You.",
+        "subheading": "",
+        "label_view_all": "",
+        "link_view_all": "",
+        "background_color": "#F3F1EC",
+        "hub_section": ""
+      }
     }
   },
   "order": [
@@ -468,7 +481,7 @@
     "main_list_collection_2_8PiMwz",
     "product-grid",
     "main_multi_collections_aVV8Ph",
-    "163284582776ee348a",
-    "section_text_with_icon_column_mgXRry"
+    "section_text_with_icon_column_mgXRry",
+    "ugc_images_fXBXJk"
   ]
 }

@@ -20,6 +20,12 @@
           "type": "price",
           "settings": {}
         },
+        "1dabe311-a4e9-4179-82c2-09f28e8e9737": {
+          "type": "shopify://apps/okendo/blocks/star-rating/bb689e69-ea70-4661-8fb7-ad24a2e23c29",
+          "settings": {
+            "product": "{{ product }}"
+          }
+        },
         "description_GFQ4CB": {
           "type": "description",
           "settings": {}
@@ -68,37 +74,13 @@
         },
         "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8": {
           "type": "tabset",
-          "disabled": true,
           "settings": {}
-        },
-        "b2b_wishlist_project_planner_wishlist_pdp_fHbHk9": {
-          "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_pdp/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
-          "settings": {
-            "design": "v2",
-            "button_text": "ADD TO PROJECT",
-            "button_display": "icon_text",
-            "button_icon": "IconPlus",
-            "custom_icon_svg": "",
-            "button_width": "auto",
-            "button_corner_radius": 0,
-            "trigger_background": "#FFFFFF",
-            "trigger_text_color": "#000000",
-            "trigger_border_color": "",
-            "background": "#FFFFFF",
-            "text_color": "#000000",
-            "primary_button_background": "#121212",
-            "primary_button_text_color": "#FFFFFF",
-            "card_background": "",
-            "card_border_color": "",
-            "tile_background": "",
-            "thumbnail_background": "",
-            "input_background": ""
-          }
         }
       },
       "block_order": [
         "31dc3312-114b-45ef-b606-80c9a4a9cd02",
         "fa95f167-6ea5-46af-81b8-8aed6fa5407e",
+        "1dabe311-a4e9-4179-82c2-09f28e8e9737",
         "description_GFQ4CB",
         "switch_option_color_fNGyAy",
         "switch_option_type_fWrXBR",
@@ -107,8 +89,7 @@
         "8e7e69eb-e149-466a-b591-af976db81ba4",
         "225ad4ca-9454-494b-89a6-f8902c1991d6",
         "16e8b19f-0fe9-4898-8a88-fa75f4cf4b89",
-        "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8",
-        "b2b_wishlist_project_planner_wishlist_pdp_fHbHk9"
+        "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8"
       ],
       "custom_css": [
         "@media screen and (max-width: 430px) {.construction-radio {background-size: auto 70%; }}"
@@ -124,9 +105,7 @@
         "padding_top": 40,
         "padding_bottom": 40,
         "padding_top_mobile": 24,
-        "padding_bottom_mobile": 40,
-        "pompom_message": "Pre-order, ETA 10/30",
-        "pompom_trims": "Camel Velvet Band,Sky Velvet Band"
+        "padding_bottom_mobile": 40
       }
     },
     "section_compare_options_MVtkBP": {
@@ -150,7 +129,7 @@
             "image": "shopify://shop_images/Curtain-Construction-Rod-Pocket.png",
             "content": "<p>This classic curtain style offers a clean look with a 1.5” sewn-in pocket to accommodate hardware, perfect for adding a decorative touch to your space. This style can also be used with <a href=\"/blogs/pep-talk/cafe-curtain-hardware\" target=\"_blank\" title=\"Cafe Curtain Hardware\">CLIPS</a> for a more casual look.</p><p><strong>DETAILS</strong><br/>Our Cafe Curtain pocket is smaller than our standard Curtain rod pocket. We suggest a 3/8\" or smaller rod to accommodate sewn pocket; rod not included.</p>",
             "button_text": "SEE OUR HARDWARE EDIT",
-            "button_link": "https://pepperdeco.myshopify.com/blogs/pep-talk/cafe-curtain-hardware"
+            "button_link": "/blogs/the-thread/cafe-curtain-hardware"
           }
         },
         "option_jfrMth": {
@@ -160,7 +139,7 @@
             "image": "shopify://shop_images/Cafe-Curtain-Construction-Rod-w-Header.png",
             "content": "<p>Primarily for decorative use, this style features a sewn-in pocket to accommodate hardware and a 1.5” fabric header that adds a touch of flair to a classic style.</p><p><strong>DETAILS</strong><br/>Our Cafe Curtain rod pocket is smaller than our standard Curtain rod pocket. We suggest a 3/8\" or smaller rod to accommodate the sewn pocket; rod not included.</p>",
             "button_text": "SEE OUR HARDWARE EDIT",
-            "button_link": "https://pepperdeco.myshopify.com/blogs/pep-talk/cafe-curtain-hardware"
+            "button_link": "/blogs/the-thread/cafe-curtain-hardware"
           }
         },
         "option_a9m3yM": {
@@ -170,7 +149,7 @@
             "image": "shopify://shop_images/Cafe-Curtain-Construction-Double-Rod.png",
             "content": "<p>Ideal for French doors and cabinets, these panels require two rods for installation. The sewn-in pockets and 1.5” header on both the top and bottom make this style practical and elevated.</p><p><strong>DETAILS</strong><br/>Our Cafe Curtain rod pocket is smaller than our standard Curtain rod pocket. We suggest a 3/8\" or smaller rod to accommodate the sewn pocket; rod not included.</p>",
             "button_text": "SEE OUR HARDWARE EDIT",
-            "button_link": "https://pepperdeco.myshopify.com/blogs/pep-talk/cafe-curtain-hardware"
+            "button_link": "/blogs/the-thread/cafe-curtain-hardware"
           }
         },
         "option_7W4BJg": {
@@ -180,7 +159,7 @@
             "image": "shopify://shop_images/Curtain-Construction-Ring-Top.png",
             "content": "<p>These panels are hung by attaching their built-in hooks to your curtain rings. Easy to use, these are great for spaces where you plan on opening and closing your drapes every day.</p><p><strong>DETAILS</strong><br/>Curtain hooks are sewn in. Rod and rings are not included. </p><p><a href=\"/blogs/pep-talk/cafe-curtain-hardware\" target=\"_blank\" title=\"Cafe Curtain Hardware\">SEE OUR HARDWARE EDIT</a></p><ul><li>25” - 6 Hooks</li><li>50” - 12 Hooks</li><li>75” - 17 Hooks</li><li>100” - 21 Hooks</li></ul>",
             "button_text": "SEE OUR HARDWARE EDIT",
-            "button_link": "https://pepperdeco.myshopify.com/blogs/pep-talk/cafe-curtain-hardware"
+            "button_link": "/blogs/the-thread/cafe-curtain-hardware"
           }
         },
         "option_NxpjQK": {
@@ -190,7 +169,7 @@
             "image": "shopify://shop_images/Curtain-Construction-Pinch-Pleat.png",
             "content": "<p>Made with twice as much fabric, these panels offer a voluminous look. Triple pleats add an elegant, formal flare while their hooks make it easy to attach to curtain rings.</p><p><strong>DETAILS</strong> <br/>Curtain hooks are sewn in. Rod and rings are not included. Pleated curtain width refers to the finished top width.</p><p><a href=\"/blogs/pep-talk/cafe-curtain-hardware\" target=\"_blank\" title=\"Cafe Curtain Hardware\">SEE OUR HARDWARE EDIT</a></p><ul><li>25\" - 6 Hooks</li><li>50\" - 12 Hooks</li><li>75\" - 18 Hooks</li><li>100\" - 22 Hooks</li></ul>",
             "button_text": "SEE OUR HARDWARE EDIT",
-            "button_link": "https://pepperdeco.myshopify.com/blogs/pep-talk/cafe-curtain-hardware"
+            "button_link": "/blogs/the-thread/cafe-curtain-hardware"
           }
         },
         "option_Di4PUU": {
@@ -200,7 +179,7 @@
             "image": "shopify://shop_images/Curtain-Construction-Tailored-Pleat.png",
             "content": "<p>A more modern silhouette than pinch pleat, tailored pleats bring a subtle sophistication to any room. Made with twice the amount of fabric, these panels offer a voluminous look.</p><p><strong>DETAILS</strong><br/>Curtain hooks are sewn in. Rod and rings are not included. Pleated curtain width refers to the finished top width.</p><p><a href=\"/blogs/pep-talk/cafe-curtain-hardware\" target=\"_blank\" title=\"Cafe Curtain Hardware\">SEE OUR HARDWARE EDIT</a></p><ul><li>25\" - 7 Hooks</li><li>50\" - 12 Hooks</li><li>75\" - 18 Hooks</li><li>100\" - 22 Hooks</li></ul>",
             "button_text": "SEE OUR HARDWARE EDIT",
-            "button_link": "https://pepperdeco.myshopify.com/blogs/pep-talk/cafe-curtain-hardware"
+            "button_link": "/blogs/the-thread/cafe-curtain-hardware"
           }
         }
       },
@@ -629,6 +608,28 @@
     },
     "1633988363790b2161": {
       "type": "ugc-images",
+      "blocks": {
+        "8d90abfe-bceb-46b7-b09f-42a0c6a8a2a7": {
+          "type": "shopify://apps/covet-instagram-feed-reviews/blocks/app-block-product/577480e8-b5be-4890-968c-06ccfb458c74",
+          "settings": {
+            "show_text": false,
+            "hide_title_if_empty": false,
+            "title_text": "Covet.pics gallery",
+            "title_color": "#000000",
+            "title_size": 22,
+            "subtitle_text": "",
+            "subtitle_color": "#000000",
+            "subtitle_size": 14,
+            "text_alignment": "center",
+            "margin": 20,
+            "custom_html_above": "",
+            "custom_html_below": ""
+          }
+        }
+      },
+      "block_order": [
+        "8d90abfe-bceb-46b7-b09f-42a0c6a8a2a7"
+      ],
       "disabled": true,
       "settings": {
         "apply_new_style": false,
@@ -644,6 +645,18 @@
     },
     "163398841244446eb7": {
       "type": "apps",
+      "blocks": {
+        "4993ab6e-e4bf-4b4c-b560-e1359635c893": {
+          "type": "shopify://apps/okendo/blocks/reviews-widget/bb689e69-ea70-4661-8fb7-ad24a2e23c29",
+          "settings": {
+            "product": "{{ product }}",
+            "widget_type": "reviews_widget"
+          }
+        }
+      },
+      "block_order": [
+        "4993ab6e-e4bf-4b4c-b560-e1359635c893"
+      ],
       "disabled": true,
       "settings": {
         "include_margins": true,
@@ -653,6 +666,18 @@
     },
     "app_review_giPriQ": {
       "type": "app-review",
+      "blocks": {
+        "okendo_reviews_widget_YNqMPG": {
+          "type": "shopify://apps/okendo/blocks/reviews-widget/bb689e69-ea70-4661-8fb7-ad24a2e23c29",
+          "settings": {
+            "product": "{{product}}",
+            "widget_type": "reviews_widget"
+          }
+        }
+      },
+      "block_order": [
+        "okendo_reviews_widget_YNqMPG"
+      ],
       "name": "Apps - Reviews",
       "settings": {
         "include_margins": true,

@@ -60,13 +60,25 @@
       </div>
     </div>
     <div class="card-information">
+      {% assign show_type = false %}
+      {% if product.metafields.pepper.type.value != blank %}
+        {% assign show_type = true %}
+      {% endif %}
+      {% assign show_product_type_in_title = false %}
+      {%- if collection.metafields.custom.show_product_type_in_title == true or show_type_in_title == true -%}
+        {% assign show_product_type_in_title = true %}
+        {%- assign show_type = false -%}
+      {%- endif -%}
       {%- if product.featured_media -%}
-        <div class="h3 card-information__text">
+        <div class="h3 card-information__text{% if show_product_type_in_title %} text-left{% endif %}">
           {{ product.title | escape }}
+          {%- if show_product_type_in_title -%}
+            {{ product.metafields.pepper.type.value | prepend : ' ' }}
+          {%- endif -%}  
         </div>
       {%- endif -%}
       {%- liquid
-        if product.metafields.pepper.type.value != blank
+        if show_type
           render 'type', product: product
         endif
       -%}
@@ -110,19 +122,23 @@
     </ul>
     <div class="card-information">
       {%- if product.featured_media -%}
-        <div class="h3 card-information__text">
+        <div class="h3 card-information__text{% if show_product_type_in_title %} text-left{% endif %}">
           {{ product.title | escape }}
-          {%- if product.type contains 'Swatch' or product.type contains 'Sample' -%}
-            {%- if product.type contains 'Trim' or product.type contains 'Piping' or product.type contains 'Rug' -%}
-              Sample
-            {%- elsif product.type contains 'Wallpaper' or product.type contains 'Fabric' -%}
-              Swatch
+          {%- if show_product_type_in_title -%}
+            {{ product.metafields.pepper.type.value | prepend : ' ' }}
+          {% else %}
+            {%- if product.type contains 'Swatch' or product.type contains 'Sample' -%}
+              {%- if product.type contains 'Trim' or product.type contains 'Piping' or product.type contains 'Rug' -%}
+                Sample
+              {%- elsif product.type contains 'Wallpaper' or product.type contains 'Fabric' -%}
+                Swatch
+              {%- endif -%}
             {%- endif -%}
-          {%- endif -%}
+          {%- endif -%}  
         </div>
       {%- endif -%}
       {%- liquid
-        if product.metafields.pepper.type.value != blank
+        if show_type
           render 'type', product: product
         endif
       -%}

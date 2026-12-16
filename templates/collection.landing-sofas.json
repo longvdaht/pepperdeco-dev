@@ -17,7 +17,7 @@
         "color_text": "#43433f",
         "title": "",
         "title_type": "type-2",
-        "description": "Design your perfect piece—select your silhouette, fabric, finish, and trim. Handcrafted in the USA and shipped in 6 weeks.",
+        "description": "Design your perfect piece—select your silhouette, fabric, finish, and trim. Handcrafted in the USA and shipped in 8 weeks.",
         "padding_top": 80,
         "padding_bottom": 80,
         "padding_top_mobile": 40,
@@ -159,7 +159,7 @@
             "background_color": "",
             "collection": "custom-sofas-waverly",
             "collection_title": "Waverly",
-            "collection_description": "",
+            "collection_description": "Soft, sculptural, and Belgian-inspired.",
             "button_text": "Shop all"
           }
         }
@@ -192,6 +192,8 @@
         "hide_filter_silhouette": false,
         "hide_kidscolor_filter": true,
         "hide_pricing_filter": false,
+        "hide_weight_group_filter": true,
+        "hide_firmness_filter": false,
         "enable_grid_view_mobile": true,
         "mobile_columns": "one-half",
         "desktop_columns": "one-third",

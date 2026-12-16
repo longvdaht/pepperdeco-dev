@@ -41,9 +41,15 @@
         {{ 'products.product.shade_headrail.option_2_5' | t }}
       </label>
       {% render 'calculate-dimensions-link', block: block %}
+
+      {%- if product.type contains 'Woven' -%}
+        <div class="headrail-message-wrapper hidden">
+          <span class="headrail-message">{{ 'products.product.headrail_depth_message' | t }}</span>
+        </div>
+      {%- endif -%}
     </div>
   </option-dropdown>
-  {% if product.type contains 'Wooden Woven' %}
+  {% if product.type contains 'Woven' %}
     {% render 'headrail-ww-depth-modal' %}
   {% else %}
     {% render 'headrail-depth-modal' %}

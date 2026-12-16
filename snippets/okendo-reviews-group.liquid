@@ -1,0 +1,38 @@
+{%- comment -%}
+  Renders an Okendo star rating or reviews widget for a review group (legacy group),
+  falling back to the product's own reviews when no group id is given.
+
+  Accepts:
+  - product: {Object} Product object
+  - group_id: {String} Okendo review group id
+  - widget: {String} 'star_rating' or 'reviews_widget'
+
+  Usage:
+  {% render 'okendo-reviews-group', product: product, group_id: block.settings.group_id, widget: 'star_rating' %}
+{%- endcomment -%}
+
+{%- if shop.metafields.okendo.ReviewsWidgetStyles != blank -%}
+  {{ shop.metafields.okendo.ReviewsWidgetStyles }}
+{%- endif -%}
+
+{%- if widget == 'star_rating' -%}
+  {%- if group_id != blank -%}
+    <div data-oke-star-rating data-oke-reviews-group-id="{{ group_id | escape }}"></div>
+  {%- else -%}
+    <div data-oke-star-rating data-oke-reviews-product-id="shopify-{{ product.id }}">
+      {{ product.metafields.okendo.StarRatingSnippet }}
+    </div>
+  {%- endif -%}
+{%- else -%}
+  {%- if group_id != blank -%}
+    <div
+      data-oke-widget
+      data-oke-reviews-group-id="{{ group_id | escape }}"
+      data-oke-reviews-write-review-product-id="shopify-{{ product.id }}"
+    ></div>
+  {%- else -%}
+    <div data-oke-widget data-oke-reviews-product-id="shopify-{{ product.id }}">
+      {{ product.metafields.okendo.ReviewsWidgetSnippet }}
+    </div>
+  {%- endif -%}
+{%- endif -%}

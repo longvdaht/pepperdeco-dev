@@ -1,3 +1,5 @@
+{%- comment -%} Full product name as shown in the H1, used in quantity labels {%- endcomment -%}
+{%- assign product_full_title = product.title | append: ' ' | append: product.metafields.pepper.type.value | strip -%}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
 <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-rte.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -8,9 +10,7 @@
 <noscript>{{ 'component-slider.css' | asset_url | stylesheet_tag }}</noscript>
 
 <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
-<script>
-  var preorder_eta_pom_pom = {{ product.metafields.custom.pre_order_eta.value | json }}
-</script>
+{% render 'pre-order-eta-data', product: product %}
 {% if section.settings.enable_zoom or section.settings.enable_zoom_mobile %}
   <script src="{{ 'pinch-zoom.umd.js' | asset_url }}" defer="defer"></script>
   <script id="EnableZoomOnHover-main" src="{{ 'magnify.js' | asset_url }}" defer="defer"></script>
@@ -46,11 +46,15 @@
             </h1>
           {%- when 'price' -%}
             {% render 'block-price', block: block, section: section %}
+          {%- when 'okendo_star_rating' -%}
+            <div {{ block.shopify_attributes }}>
+              {% render 'okendo-reviews-group', product: product, group_id: block.settings.group_id, widget: 'star_rating' %}
+            </div>
         {%- endcase -%}
       {%- endfor -%}
     </div>
     <div class="grid__item mobile-one desktop-two-thirds product-media-wrapper product-media-{{ section.settings.media_thumbnail }}">
-      <a class="skip-to-content-link visually-hidden" href="#ProductInfo-{{ section.id }}">
+      <a class="skip-to-content-link visually-hidden visually-hidden--sr" href="#ProductInfo-{{ section.id }}">
         {{ 'accessibility.skip_to_product_info' | t }}
       </a>
 
@@ -267,6 +271,7 @@
                       id="video-{{ section.id }}" playsinline controls loop autoplay muted preload="metadata">
                         <source data-src="{{ video_source.url }}">
                     </video>
+                    {% render 'video-schema', media: media, video_source: video_source %}
                   </div>
                 </div>
                 {% assign media_alt_text = media.alt | downcase %}
@@ -315,10 +320,6 @@
               if product.has_only_default_variant == false and product.metafields.custom.leg_options
                 assign rendered_handles = '' | split: ''
                 assign metaobject_leg_color = metaobjects.bed_leg_color
-
-                if product.metafields.custom.furniture_leg_metaobject
-                  assign metaobject_leg_color = metaobjects[product.metafields.custom.furniture_leg_metaobject.value]
-                endif
 
                 paginate metaobject_leg_color.values by 200
                   for meta_bed_leg in metaobject_leg_color.values
@@ -370,9 +371,6 @@
                 assign rendered_handles_welt = '' | split: ''
 
                 assign metaobject_welt_color = metaobjects.bed_welt
-                if product.metafields.custom.furniture_welt_metaobject
-                  assign metaobject_welt_color = metaobjects[product.metafields.custom.furniture_welt_metaobject.value]
-                endif
 
                 paginate metaobject_welt_color.values by 300
                   for meta_bed_welt in metaobject_welt_color.values
@@ -462,10 +460,10 @@
           {% endunless %}
         </ul>
 
-        {% if section.settings.enable_zoom_mobile %}
-          <div class="zoom-wrapper">
-            <button class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
-            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>
+        {% if section.settings.enable_zoom or section.settings.enable_zoom_mobile %}
+          <div class="zoom-wrapper{% if section.settings.enable_zoom_mobile %} zoom-wrapper--mobile{% endif %}{% if section.settings.enable_zoom %} zoom-wrapper--desktop{% endif %}">
+            <button type="button" class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
+            <button type="button" class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>
           </div>
         {% endif %}
 
@@ -520,6 +518,10 @@
               </h1>
             {%- when 'price' -%}
               {% render 'block-price', block: block, section: section %}
+            {%- when 'okendo_star_rating' -%}
+              <div {{ block.shopify_attributes }}>
+                {% render 'okendo-reviews-group', product: product, group_id: block.settings.group_id, widget: 'star_rating' %}
+              </div>
             {%- when 'description' -%}
               <script src="{{ 'show-more.js' | asset_url }}" defer="defer"></script>
               {%- if product.description != blank -%}
@@ -1150,6 +1152,7 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' or product.type == 'Artwork' %}{% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %} visually-hidden{% endunless %}{% endif %}"
                     name="minus"
+                    aria-label="{{ 'products.product.quantity.decrease' | t: product: product_full_title | escape }}"
                     type="button"
                     {% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %}
                       {% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %}
@@ -1157,9 +1160,6 @@
                       {% endunless %}
                     {% endif %}
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
-                    </span>
                     <span class="minus"></span>
                   </button>
                   <input
@@ -1185,6 +1185,7 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' or product.type == 'Artwork' %}{% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %} visually-hidden{% endunless %}{% endif %}"
                     name="plus"
+                    aria-label="{{ 'products.product.quantity.increase' | t: product: product_full_title | escape }}"
                     type="button"
                     {% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %}
                       {% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %}
@@ -1192,9 +1193,6 @@
                       {% endunless %}
                     {% endif %}
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
-                    </span>
                     <span class="plus"></span>
                   </button>
                 </quantity-input>
@@ -1251,10 +1249,6 @@
                       >
                     {%- endif -%}
 
-                    {%- if section.settings.pompom_message != blank and section.settings.pompom_trims != blank -%}
-                      <input type="hidden" name="properties[_pre_order_eta_message]" value="{{ section.settings.pompom_message | escape }}">
-                      <input type="hidden" name="properties[_pre_order_eta_trims]" value="{{ section.settings.pompom_trims | escape }}">
-                    {%- endif -%}
 
                     {%- if customer and customer.b2b? -%}
                       {%- liquid
@@ -1272,6 +1266,8 @@
                         assign multiplier = 1.0 | minus: discount_decimal
                         assign original_price = product.selected_or_first_available_variant.price | times: 1.0 | divided_by: multiplier | round
                       -%}
+                      {%- capture b2b_promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+                      {%- if b2b_promo_mode == blank -%}
                       <input type="hidden" 
                               name="properties[Original Price]" 
                               id="b2b-original-price-input"
@@ -1279,6 +1275,7 @@
                       <input type="hidden" 
                             name="properties[Trade Discount]" 
                             value="{{ discount_percent }}%">
+                      {%- endif -%}
                     {%- endif -%}
                     <div class="product-form__buttons">
                       <button
@@ -1332,7 +1329,7 @@
                 <label for="{{ section.id }}-color-matching" class="form__label">
                   {{- 'products.product.color_matching' | t -}}
                 </label>
-                <label for="{{ section.id }}-color-matching-order" class="form__label visually-hidden">
+                <label for="{{ section.id }}-color-matching-order" class="form__label visually-hidden visually-hidden--sr">
                   {{ 'products.product.color_matching_order' | t }}
                 </label>
                 <input
@@ -1375,12 +1372,7 @@
               <script src="{{ 'html2canvas.min.js' | asset_url }}" defer></script>
               {%- assign embroidery_product = block.settings.product -%}
               {%- if template.suffix contains 'pouch' -%}
-                <input
-                  type="hidden"
-                  name="properties[_product_image]"
-                  form="product-form-{{ section.id }}"
-                  value="{{ product.media.last | image_url: width: 1500 }}"
-                >
+                {%- render 'embroidery-preview-image-input', product: product, section: section -%}
               {%- endif -%}
               {% unless product.metafields.custom.disable_personalization %}
                 <details-modal-embroidery class="product__modal product__modal-embroidery">
@@ -1530,6 +1522,8 @@
               {%- render 'switch-option', type: 'color', block: block -%}
             {%- when 'switch_option_type' %}
               {%- render 'switch-option', type: 'type', block: block -%}
+            {%- when 'switch_option_fabric_type' %}
+              {%- render 'switch-option', type: 'fabric_type', block: block -%}
             {%- when 'breadcrumbs' -%}
               {%- render 'multi-collection-breadcrumb', block: block -%}
           {%- endcase -%}
@@ -1664,7 +1658,7 @@
       {% endpaginate %}
     },
     base: {
-      {% paginate shop.metaobjects['cylindo_base_map'].values by 50 %}
+      {% paginate shop.metaobjects['cylindo_base_map'].values by 100 %}
         {% for item in shop.metaobjects['cylindo_base_map'].values %}
           {{ item.title | json }}: {{ item.base_code | json }}{% unless forloop.last %},{% endunless %}
         {% endfor %}
@@ -1705,6 +1699,13 @@
         {% endfor %}
       {% endpaginate %}
     },
+    seat_style: {
+      {% paginate shop.metaobjects['cylindo_seat_style_map'].values by 50 %}
+        {% for item in shop.metaobjects['cylindo_seat_style_map'].values %}
+          {{ item.title | json }}: {{ item.seat_code | json }}{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      {% endpaginate %}
+    },
   }; 
 </script>
 
@@ -1718,6 +1719,7 @@
     var FOUR_CHANNEL_MAP = maps.four_channel || {};
     var STYLE_MAP = maps.style || {};
     var SIZE_MAP = maps.size || {};
+    var SEAT_STYLE_MAP = maps.seat_style || {};
 
     var FABRIC_KEY = 'FABRIC';
     var productType = (window.productType || '').toLowerCase();
@@ -1730,7 +1732,8 @@
       (productType === 'chair' && silhouette === 'henry')) && silhouette != 'waverly' && silhouette != 'colette' && silhouette != 'holden'
     ) {
       var LEG_KEY   = 'BASE LEG COLOR';
-    } else if ((productType === 'chair' || productType === 'sofa') && silhouette === 'waverly') {
+    } else if (((productType === 'chair' || productType === 'sofa') && silhouette === 'waverly') ||
+                (productType === 'ottoman' && silhouette === 'george')) {
       var LEG_KEY   = 'LEG COLOR';
     } else if ((productType === 'chair' || productType === 'sofa' || productType === 'ottoman' || productType === 'settee') && silhouette === 'colette') {
       var LEG_KEY   = 'LEG COLOR';
@@ -1745,6 +1748,7 @@
     var FOUR_CHANNEL_KEY = '4 CHANNEL';
     var STYLE_KEY = 'STYLE';
     var SIZE_KEY = 'SIZE';
+    var SEAT_STYLE_KEY = 'SEAT';
 
     var fabricName    = window.__cylindoFabricName || '';
     var currentFabric = FABRIC_MAP[fabricName] || '';
@@ -1766,8 +1770,18 @@
     var isSectionalProduct = productType === 'sectional';
     var isHoldenProduct = silhouette === 'holden'
     var isHoldenSofaSleeperProduct = isHoldenProduct && (productType === 'sofa' || productType === 'sleeper');
+    var isGeorgeOttomanProduct = productType === 'ottoman' && silhouette === 'george';
+    // George ottoman: Shopify "Flat" is "PLAIN" in Cylindo ("Flat" in STYLE_MAP is used by other products)
+    var GEORGE_STYLE_MAP = Object.assign({}, STYLE_MAP, { 'Flat': 'PLAIN' });
+    // George ottoman: Cylindo spells "TAPERED" correctly here ("TAPPERED" in BASE_MAP is used by other products)
+    if (isGeorgeOttomanProduct) {
+      BASE_MAP = Object.assign({}, BASE_MAP, {
+        'Tapered Legs with Casters': 'TAPERED LEGS WITH CASTERS'
+      });
+    }
     var currentFourChannel = '';
     var currentStyleMaron = '';
+    var currentStyleOttoman = '';
     var currentSize = '';
     var isHenryChairProduct = silhouette === 'henry' && productType === 'chair';
     var isWaverlyChairProduct = silhouette === 'waverly' && productType === 'chair';
@@ -1842,7 +1856,35 @@
       return Object.values(sizeCodeMap)[0] || '';
     }
 
+    // George ottoman: Cylindo uses one render per shape (covers every size of that shape),
+    // so match the shape word (square/circle/rectangle) of the selected option against the key
+    // e.g. size "circle-36" -> key "ottoman-george-circle"
+    function getGeorgeOttomanCode() {
+      var selectedSegments = ['input.input-shape:checked', 'input.input-size:checked']
+        .map(function (selector) {
+          var input = document.querySelector(selector);
+          return input ? (input.getAttribute('data-handle') || '') : '';
+        })
+        .join('-')
+        .split('-');
+
+      var matchedKey = Object.keys(sizeCodeMap).find(function (key) {
+        return key.split('-').some(function (segment) {
+          if (segment === 'george' || segment === 'ottoman' || /^\d+$/.test(segment)) return false;
+
+          return selectedSegments.indexOf(segment) !== -1;
+        });
+      });
+
+      return matchedKey ? sizeCodeMap[matchedKey] : '';
+    }
+
     function getCurrentCode() {
+      if (isGeorgeOttomanProduct) {
+        var georgeCode = getGeorgeOttomanCode();
+        if (georgeCode) return georgeCode;
+      }
+
       if (isMaronSleeperSofaProduct) {
         return getMappedCode('input.input-seat:checked');
       }
@@ -1882,6 +1924,9 @@
       if ((productType === 'chair' && silhouette === 'henry')) {
         if (currentBase && hasMultipleOptions('input[name="Leg"]'))
           parts.push(BASE_KEY + ':' + currentBase);
+      } else if (isGeorgeOttomanProduct) {
+        // New George renders include BASE TYPE, so always send it
+        if (currentBase) parts.push(BASE_KEY + ':' + currentBase);
       } else {
         if (currentBase && hasMultipleOptions('input[name="Base"]'))
           parts.push(BASE_KEY + ':' + currentBase);
@@ -1900,6 +1945,20 @@
       if (isMaronSleeperSofaProduct && currentStyleMaron)
         parts.push(STYLE_KEY + ':' + currentStyleMaron);
 
+      // Condensed Cylindo model (e.g. Maron): one product code holds both seats,
+      // switched via the SEAT feature. Only send it when the product has no
+      // seat-specific code (old split setup "Maron Sofa - Bench Seat" etc. keeps working).
+      if (isMaronSleeperSofaProduct) {
+        var checkedSeatStyle = document.querySelector('input.input-seat:checked');
+        var seatStyleHandle = checkedSeatStyle ? (checkedSeatStyle.getAttribute('data-handle') || '') : '';
+        var hasSeatSpecificCode = seatStyleHandle && Object.keys(sizeCodeMap).some(function (key) {
+          return key.includes('-' + seatStyleHandle + '-') || key.endsWith('-' + seatStyleHandle);
+        });
+        var seatStyleCode = checkedSeatStyle ? SEAT_STYLE_MAP[checkedSeatStyle.value] : '';
+        if (seatStyleCode && !hasSeatSpecificCode)
+          parts.push(SEAT_STYLE_KEY + ':' + seatStyleCode);
+      }
+
       // Holden sofa/sleeper: SIZE only exists on the Bench seat in Cylindo
       if (isHoldenSofaSleeperProduct && currentSize) {
         var checkedSeat = document.querySelector('input.input-seat:checked');
@@ -1910,6 +1969,15 @@
           // Revert to: var cylindoSize = currentSize;
           var cylindoSize = productType === 'sofa' ? (SIZE_MAP['88"'] || currentSize) : currentSize;
           parts.push(SIZE_KEY + ':' + cylindoSize);
+        }
+      }
+
+      if (isGeorgeOttomanProduct) {
+        if (currentStyleOttoman) {
+          parts.push(STYLE_KEY + ':' + currentStyleOttoman);
+        }
+        if (currentSize) {
+          parts.push(SIZE_KEY + ':' + currentSize);
         }
       }
 
@@ -1942,6 +2010,13 @@
           firstLeg.dispatchEvent(new Event('change'));
         } {% endcomment %}
         if (isHoldenSofaSleeperProduct) currentSize = getSizeCode(this.value);
+        if (isGeorgeOttomanProduct) {
+          if (!this.value.includes('Square')) {
+            currentSize = getSizeCode(this.value);
+          } else {
+            currentSize = '';
+          }
+        }
         updateCylindo();
       });
     });
@@ -2056,6 +2131,22 @@
       });
     }
 
+    // George ottoman style
+    if (isGeorgeOttomanProduct) {
+      document.querySelectorAll('input.input-shape').forEach(function (el) {
+        el.addEventListener('change', function () {
+          updateCylindo();
+        });
+      });
+
+      document.querySelectorAll('input[name="Detail"]').forEach(function (el) {
+        el.addEventListener('change', function () {
+          var code = GEORGE_STYLE_MAP[this.value];
+          if (code !== undefined) { currentStyleOttoman = code; updateCylindo(); }
+        });
+      });
+    }
+
     // Init base
     if (isHenryChairProduct) {
       document.querySelectorAll('input[name="Leg"]').forEach(function (el) {
@@ -2103,6 +2194,15 @@
       if (checkedDetail) {
         var initDetailCode = STYLE_MAP[checkedDetail.value];
         if (initDetailCode !== undefined) currentStyleMaron = initDetailCode;
+      }
+    }
+
+    // Init detail ottoman
+    if (isGeorgeOttomanProduct) {
+      var checkedDetail = document.querySelector('input[name="Detail"]:checked');
+      if (checkedDetail) {
+        var initDetailCode = GEORGE_STYLE_MAP[checkedDetail.value];
+        if (initDetailCode !== undefined) currentStyleOttoman = initDetailCode;
       }
     }
 
@@ -2159,42 +2259,6 @@
   })();
 </script>
 
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org/",
-    "@type": "Product",
-    "name": {{ product.title | json }},
-    "url": {{ shop.url | append: product.url | json }},
-    {%- if product.selected_or_first_available_variant.featured_media -%}
-      "image": [
-        {{ product.selected_or_first_available_variant.featured_media | image_url: width: product.selected_or_first_available_variant.featured_media.preview_image.width | prepend: "https:" | json }}
-      ],
-    {%- endif -%}
-    "description": {{ product.description | strip_html | json }},
-    {%- if product.selected_or_first_available_variant.sku != blank -%}
-      "sku": {{ product.selected_or_first_available_variant.sku | json }},
-    {%- endif -%}
-    "brand": {
-      "@type": "Thing",
-      "name": {{ product.vendor | json }}
-    },
-    "offers": [
-      {%- for variant in product.variants -%}
-        {
-          "@type" : "Offer",
-          {%- if variant.sku != blank -%}
-            "sku": {{ variant.sku | json }},
-          {%- endif -%}
-          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
-          "price" : {{ variant.price | divided_by: 100.00 | json }},
-          "priceCurrency" : {{ cart.currency.iso_code | json }},
-          "url" : {{ shop.url | append: variant.url | json }}
-        }{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ]
-  }
-</script>
-
 {% schema %}
 {
   "name": "Main Product Furniture",
@@ -2218,6 +2282,19 @@
       "type": "price",
       "name": "Price",
       "limit": 1
+    },
+    {
+      "type": "okendo_star_rating",
+      "name": "Okendo Rating - Group",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "group_id",
+          "label": "Okendo group ID",
+          "info": "Shows the rating of the whole group. Leave blank to show only this product's rating."
+        }
+      ]
     },
     {
       "type": "switch_option",
@@ -2472,46 +2549,51 @@
       "limit": 1
     },
     {
-  "type": "breadcrumbs",
-  "name": "Breadcrumbs",
-  "limit" : 1,
-  "settings": [
+      "type": "switch_option_fabric_type",
+      "name": "Switch Option Fabric Type",
+      "limit": 1
+    },
     {
-    "type": "text",
-    "label": "Current title",
-    "id": "current_title"
-  },
-  {
-    "type": "url",
-    "id": "previous_link_1",
-    "label": "Previous link level 1",
-  },
-  {
-    "type": "text",
-    "id": "previous_text_1",
-    "label": "Previous text level 1",
-    "default": "Custom Furniture"
-  },
-  {
-    "type": "url",
-    "id": "previous_link_2",
-    "label": "Previous link level 2",
-  },
-  {
-    "type": "text",
-    "id": "previous_text_2",
-    "label": "Previous text level 2"
-  },
-  {
-    "type": "url",
-    "id": "previous_link_3",
-    "label": "Previous link level 3",
-  },
-  {
-    "type": "text",
-    "id": "previous_text_3",
-    "label": "Previous text level 3"
-  }
+      "type": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "limit" : 1,
+      "settings": [
+        {
+        "type": "text",
+        "label": "Current title",
+        "id": "current_title"
+      },
+      {
+        "type": "url",
+        "id": "previous_link_1",
+        "label": "Previous link level 1",
+      },
+      {
+        "type": "text",
+        "id": "previous_text_1",
+        "label": "Previous text level 1",
+        "default": "Custom Furniture"
+      },
+      {
+        "type": "url",
+        "id": "previous_link_2",
+        "label": "Previous link level 2",
+      },
+      {
+        "type": "text",
+        "id": "previous_text_2",
+        "label": "Previous text level 2"
+      },
+      {
+        "type": "url",
+        "id": "previous_link_3",
+        "label": "Previous link level 3",
+      },
+      {
+        "type": "text",
+        "id": "previous_text_3",
+        "label": "Previous text level 3"
+      }
     ]
   }
   ],
@@ -2611,22 +2693,6 @@
       "unit": "px",
       "label": "Padding bottom (mobile)",
       "default": 40
-    },
-    {
-      "type": "header",
-      "content": "Pre-Order Notice"
-    },
-    {
-      "type": "text",
-      "id": "pompom_message",
-      "label": "Message",
-      "info": "Displayed in cart when customer selects a trim from the list below. Leave blank to disable."
-    },
-    {
-      "type": "text",
-      "id": "pompom_trims",
-      "label": "Applied to trims",
-      "info": "Comma-separated. Example: Sky Velvet Band, Sage Band"
     }
   ]
 }

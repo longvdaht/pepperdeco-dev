@@ -210,11 +210,85 @@ document.addEventListener("DOMContentLoaded", function() {
       buttonAction.addEventListener('click', (event) => switchImageToggle(event));
     }) 
   }
+  (function () {
+    const root = document.querySelector('[data-fabric-root]');
+    if (!root) return;
+
+    const fabricDropdown = document.querySelector('option-dropdown[data-dropdown-key="color"]');
+    if (!fabricDropdown) return;
+
+    const currentHandle = root.dataset.productHandle;
+    const FLAG_KEY = 'fabricFromSwatch';
+    const STATE_KEY = 'fabricOpen:' + currentHandle;
+
+    function parseGroups(str) {
+      return (str || '').split(',').map(s => s.trim()).filter(Boolean);
+    }
+    
+    const currentGroups = parseGroups(root.dataset.fabricGroup);
+
+    function saveSwatchClick(e) {
+      const link = e.target.closest('a.image-option');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    
+      const clickedGroup = link.closest('.option-wrapper.fabric-type')?.dataset.fabricGroup;
+    
+      const sameGroup = currentGroups.includes(clickedGroup);
+      
+      if (!sameGroup) return;
+    
+      const handle = (link.getAttribute('href').match(/\/products\/([^/?#]+)/) || [])[1];
+      sessionStorage.setItem(FLAG_KEY, handle || '');
+    }
+
+    function shouldOpenOnLoad() {
+      const navType = performance.getEntriesByType('navigation')[0]?.type;
+      const flag = sessionStorage.getItem(FLAG_KEY);
+      sessionStorage.removeItem(FLAG_KEY);
+
+      if (navType === 'reload' || navType === 'back_forward') {
+        return sessionStorage.getItem(STATE_KEY) === '1';
+      }
+      sessionStorage.removeItem(STATE_KEY);
+      return flag === currentHandle;
+    }
+
+    function saveOpenState() {
+      sessionStorage.setItem(STATE_KEY, fabricDropdown.isOpen ? '1' : '0');
+    }
+
+    function watchToggle() {
+      const observer = new MutationObserver((mutations) => {
+        saveOpenState();
+      });
+      observer.observe(fabricDropdown, { attributes: true, subtree: true });
+    }
+  
+    function init() {
+      const shouldOpen = shouldOpenOnLoad();
+      if (shouldOpen && !fabricDropdown.isOpen) {
+        fabricDropdown.open();
+      }
+      sessionStorage.setItem(STATE_KEY, shouldOpen ? '1' : '0');
+
+      root.addEventListener('click', saveSwatchClick);
+      watchToggle();
+      window.addEventListener('pagehide', () => {
+        sessionStorage.setItem(STATE_KEY, fabricDropdown.isOpen ? '1' : '0');
+      });
+    }
+  
+    try {
+      init();
+    } catch (err) {
+      console.error('fabric accordion error:', err);
+    }
+  })();
+
 });
 
 function switchImageToggle(event) {
   event.preventDefault();
-  console.log(event)
   let target = event.target;
   if (target.nodeName.toLowerCase() === 'span') {
     target = event.target.parentElement;
