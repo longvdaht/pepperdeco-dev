@@ -59,7 +59,7 @@ class ChildRadios extends HTMLElement {
   }
 
   updateHelperText(type) {
-    if (typeof productType != "undefined" && productType == 'Sheer Curtain') {
+    if (document.body.classList.contains('template-product-sheer-curtain')) {
       this.helperTexts.forEach((helperText) => {
         helperText.classList.add("visually-hidden");
       });
@@ -178,6 +178,10 @@ class ChildRadios extends HTMLElement {
           radioDestination.innerHTML = radioSource.innerHTML;
         if (priceSource && priceDestination)
           priceDestination.innerHTML = priceSource.innerHTML;
+
+        // Pre-order ETA metaobjects live on the child product
+        const preOrderEtaSource = html.getElementById('PreOrderEtaData');
+        if (preOrderEtaSource) window.preOrderEta = JSON.parse(preOrderEtaSource.textContent);
 
         // Reload curtain-calculator.js
         const scripts = html.querySelectorAll('script[src*="curtain-calculator.js"]');
@@ -630,17 +634,33 @@ class ChildRadios extends HTMLElement {
 
     if (mainSlider && thumbnailSlider) {
       if (!thumbnailSlider.querySelectorAll("ul li").length) return;
+      const construction = this.savedOptions.construction;
+      // Same as the trim radios render: use the checked Mount/Style, and fall
+      // back to the default "Inside" mount when no Mount has been picked yet.
+      const mount =
+        document.querySelector('input[name="properties[Mount]"]:checked')?.value ||
+        this.savedOptions.mount ||
+        'Inside';
+      // Woven wood renders are named per Style: fall back to the first one
+      // (Classic) until a Style is picked.
+      const style =
+        document.querySelector('input[name="properties[Style]"]:checked')?.value ||
+        this.savedOptions.style ||
+        (document.body.classList.contains('template-product-woven-wood')
+          ? document.querySelector('input[name="properties[Style]"]')?.value
+          : undefined);
       let baseString;
       if (isCompositeMedia) {
-        baseString = `${this.handleizeText(this.savedOptions.construction)}`;
+        baseString = `${this.handleizeText(construction)}`;
       } else {
-        baseString = `${this.handleizeText(this.savedOptions.construction)}-${this.handleizeText(this.savedOptions.mount)}`;
+        baseString = `${this.handleizeText(construction)}-${this.handleizeText(mount)}`;
       }
-      if (this.savedOptions.style) {
-        baseString = `${this.handleizeText(this.savedOptions.construction)}-${this.handleizeText(this.savedOptions.style)}-${this.handleizeText(this.savedOptions.mount)}`;
+      if (style) {
+        baseString = `${this.handleizeText(construction)}-${this.handleizeText(style)}-${this.handleizeText(mount)}`;
       }
       let imageBaseString = `${baseString}-none`;
-      if (this.savedOptions.construction == 'Flat' && (this.savedOptions.trimStyle.includes('Band') || this.savedOptions.trimStyle.includes('Rick Rack')) && !document.body.classList.contains("template-product-woven-wood")) {
+      const trimStyle = this.savedOptions.trimStyle || '';
+      if (construction == 'Flat' && (trimStyle.includes('Band') || trimStyle.includes('Rick Rack')) && !document.body.classList.contains("template-product-woven-wood")) {
         imageBaseString = `${this.handleizeText(construction)}-${this.handleizeText(mount)}-tail-none`;
       }
       let imageNoneMain = mainSlider.querySelector(

@@ -9,6 +9,19 @@
  */
 {
   "sections": {
+    "multi_collection_breadcrumb_EizBm9": {
+      "type": "multi-collection-breadcrumb",
+      "name": "Breadcrumb multi",
+      "settings": {
+        "current_title": "Cafe Curtains",
+        "previous_link_1": "https://pepper-home.com/",
+        "previous_text_1": "Home",
+        "previous_link_2": "shopify://collections/curtains",
+        "previous_text_2": "Window Treatments",
+        "previous_link_3": "",
+        "previous_text_3": ""
+      }
+    },
     "section_page_title_FeFyHJ": {
       "type": "section-page-title",
       "name": "Page Title",
@@ -17,7 +30,7 @@
         "color_text": "#242524",
         "title": "Custom Cafe Curtains",
         "title_type": "type-2",
-        "description": "Your perfect look, made to order. Our Cafe Curtains are expertly handcrafted and ship in 2 weeks.",
+        "description": "Your perfect look, made to order. Our Cafe Curtains are expertly handcrafted and ship in 7 weeks.",
         "padding_top": 80,
         "padding_bottom": 80,
         "padding_top_mobile": 40,
@@ -189,20 +202,6 @@
         "image_ratio": "1"
       }
     },
-    "multi_collection_breadcrumb_EizBm9": {
-      "type": "multi-collection-breadcrumb",
-      "disabled": true,
-      "name": "Breadcrumb multi",
-      "settings": {
-        "current_title": "",
-        "previous_link_1": "shopify://collections/curtains",
-        "previous_text_1": "Custom Curtains",
-        "previous_link_2": "",
-        "previous_text_2": "",
-        "previous_link_3": "",
-        "previous_text_3": ""
-      }
-    },
     "main_multi_collections_9Y8M9j": {
       "type": "main-multi-collections",
       "settings": {
@@ -224,6 +223,8 @@
         "hide_filter_silhouette": true,
         "hide_kidscolor_filter": true,
         "hide_pricing_filter": false,
+        "hide_weight_group_filter": true,
+        "hide_firmness_filter": true,
         "enable_grid_view_mobile": true,
         "mobile_columns": "one-half",
         "desktop_columns": "one-third",
@@ -270,6 +271,8 @@
         "hide_filter_silhouette": true,
         "hide_kidscolor_filter": true,
         "hide_pricing_filter": true,
+        "hide_weight_group_filter": true,
+        "hide_firmness_filter": true,
         "enable_sorting": true,
         "enable_grid_view_mobile": true,
         "columns_mobile": "2",
@@ -383,10 +386,10 @@
     }
   },
   "order": [
+    "multi_collection_breadcrumb_EizBm9",
     "section_page_title_FeFyHJ",
     "main_list_collections_d6LXJr",
     "main_list_collection_2_CqtKtp",
-    "multi_collection_breadcrumb_EizBm9",
     "main_multi_collections_9Y8M9j",
     "product-grid",
     "163284582776ee348a",

@@ -12,59 +12,38 @@
 }
 
 .multi-collection-breadcrumbs .page-width {
-  padding-left: 2rem;
-  padding-right: 2rem;
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
   max-width: 100%;
 }
 .template-page-landing-page-furniture #MainContent .breadcrumb-section .page-width,
 .template-page-landing-shop-all #MainContent .breadcrumb-section .page-width {
-  padding-left: 2rem;
-  padding-right: 2rem;
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
 }
 
 .breadcrumb-list .breadcrumb-item a,
 .breadcrumb-list .breadcrumb-item {
   font-weight: 400;
-  font-size: 11px;
-  line-height: calc(1 + .3 / var(--font-body-scale));
-  letter-spacing: .02rem;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: .05em;
   color: rgb(var(--color-base-text));
   text-decoration: none;
-  font-family: var(--font-heading-family);
+  font-family: var(--font-body-family);
   text-transform: uppercase;
   font-weight: var(--font-body-weight);
 }
 
 .breadcrumb-list .breadcrumb-item a:hover {
-  color: rgb(var(--color-base-button-background-secondary));
+  color: rgb(var(--color-base-text-hover));
+  text-decoration: underline;
 }
-
-.breadcrumb-list .breadcrumb-item .current {
-  font-weight: var(--font-body-medium);
-}
-
-@media (max-width: 749px) {
-  .multi-collection-breadcrumbs .breadcrumb-section .page-width {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-  .breadcrumb-list .breadcrumb-item a,
-  .breadcrumb-list .breadcrumb-item {
-    font-size: 1.1rem;
-  }
-}
-
-/* @media (min-width: 750px) {
-  .breadcrumb-list .breadcrumb-item a,
-  .breadcrumb-list .breadcrumb-item {
-    font-size: 16px;
-  }
-} */
 
 @media (min-width: 768px) {
   .breadcrumb-section .page-width {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 4rem;
+    padding-right: 4rem;
   }
 }
 
@@ -81,10 +60,10 @@
     padding-right: 115px;
   } */
 
-  .multi-collection-breadcrumbs .breadcrumb-section .page-width {
+  /* .multi-collection-breadcrumbs .breadcrumb-section .page-width {
     padding-left: 115px;
     padding-right: 115px; 
-  }
+  } */
 }
 .template-product .multi-collection-breadcrumbs .breadcrumb-section .page-width {
   max-width: calc(var(--page-width) * 1.08);

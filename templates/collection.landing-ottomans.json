@@ -31,7 +31,7 @@
         "color_text": "#242524",
         "title": "Custom Ottomans",
         "title_type": "type-2",
-        "description": "Where clean lines meet soft contours. Ready to ship in 6 weeks. Choose every detail for a look that’s truly yours.",
+        "description": "Where clean lines meet soft contours. Ready to ship in 8 weeks. Choose every detail for a look that’s truly yours.",
         "padding_top": 80,
         "padding_bottom": 80,
         "padding_top_mobile": 40,
@@ -112,6 +112,28 @@
     "product-grid": {
       "type": "main-multi-collections",
       "blocks": {
+        "collection_werN4N": {
+          "type": "collection",
+          "settings": {
+            "title_as_link": false,
+            "background_color": "",
+            "collection": "custom-ottomans-george",
+            "collection_title": "George",
+            "collection_description": "Traditional, timeless, and beautifully refined",
+            "button_text": "Shop All"
+          }
+        },
+        "collection_kkMLeb": {
+          "type": "collection",
+          "settings": {
+            "title_as_link": false,
+            "background_color": "",
+            "collection": "custom-ottomans-monroe",
+            "collection_title": "Monroe",
+            "collection_description": "A clean, modern ottoman",
+            "button_text": "Shop All"
+          }
+        },
         "collection_keAmy4": {
           "type": "collection",
           "settings": {
@@ -136,6 +158,8 @@
         }
       },
       "block_order": [
+        "collection_werN4N",
+        "collection_kkMLeb",
         "collection_keAmy4",
         "collection_4hcP8W"
       ],
@@ -151,14 +175,16 @@
         "show_product_type": false,
         "show_color_switch_option": true,
         "enable_filtering": true,
-        "hide_color_filter": true,
+        "hide_color_filter": false,
         "hide_material_filter": false,
         "hide_type_filter": true,
         "hide_fabric_filter": false,
         "hide_trim_filter": false,
-        "hide_filter_silhouette": true,
+        "hide_filter_silhouette": false,
         "hide_kidscolor_filter": true,
         "hide_pricing_filter": false,
+        "hide_weight_group_filter": true,
+        "hide_firmness_filter": false,
         "enable_grid_view_mobile": true,
         "mobile_columns": "one-half",
         "desktop_columns": "one-third",

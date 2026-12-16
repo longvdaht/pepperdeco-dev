@@ -1,0 +1,75 @@
+{%- comment -%}
+  Exposes the pre-order ETA metaobjects to getPreOrderEta() in assets/global.js.
+  Rendered as JSON so construction-options.js can swap in a child product's data
+  after fetching its section.
+
+  - trims: every Pre-order ETA metaobject entry (shop-wide, matched by the selected trim name,
+    not assigned to products). Metaobject type handle must match snippets/pre-order-eta.liquid.
+  - product: the product's own Product Pre Order entry (custom.product_pre_order), otherwise its
+    main product's (pepper.parent_product) for style products
+
+  Accepts:
+  - product: {Object} product object
+
+  Usage:
+  {% render 'pre-order-eta-data', product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign trim_etas = shop.metaobjects.pre_order_eta.values
+  assign product_eta = product.metafields.custom.product_pre_order.value
+  # Style products (e.g. curtain constructions) fall back to their main product's entry
+  if product_eta == blank
+    assign product_eta = product.metafields.pepper.parent_product.value.metafields.custom.product_pre_order.value
+  endif
+
+  # Fallback ship text when no pre-order applies. Keep in sync with sections/main-cart-items.liquid
+  # Embroidery lead times are shop metafields (Settings > Custom data > Shop), also read by the order confirmation email
+  assign ship_time = product.metafields.global['Estimated-Ship-Time'] | strip
+  case product.type
+    when 'Pouch'
+      assign embroidery_ship_time = shop.metafields.custom.embroidery_lead_time_pouch.value | default: 'Ships in 8 weeks' | strip
+    when 'Throw Pillow'
+      assign embroidery_ship_time = shop.metafields.custom.embroidery_lead_time_pillow.value | default: 'Ships in 8 weeks' | strip
+    else
+      assign embroidery_ship_time = ship_time
+  endcase
+
+  # Color matching (properties[_color_matching]) takes 4 weeks at Twenty2. Only these templates normally ship
+  # faster, so only they switch. Same rule in sections/main-cart-items.liquid and the order confirmation email
+  assign color_match_ship_time = null
+  if product.template_suffix == 'wallpaper-minimum' or product.template_suffix == 'wallpaper-panels' or product.template_suffix == 'wallpaper-grassc'
+    assign color_match_ship_time = shop.metafields.custom.color_match_lead_time.value | default: 'Ships in 4 Weeks' | strip
+  endif
+
+  assign rush_ship_time = 'sections.cart.rush_lead_time' | t
+-%}
+<script type="application/json" id="PreOrderEtaData">
+  {
+    "trims": [
+      {%- assign first_entry = true -%}
+      {%- for trim_eta in trim_etas -%}
+        {%- if trim_eta.text_pom_pom == blank or trim_eta.eta_option == blank -%}{%- continue -%}{%- endif -%}
+        {%- unless first_entry -%},{%- endunless -%}
+        {%- assign first_entry = false -%}
+        {
+          "text": {{ trim_eta.text_pom_pom.value | json }},
+          "date": {% if trim_eta.date != blank %}{{ trim_eta.date.value | date: '%Y-%m-%d' | json }}{% else %}null{% endif %},
+          "trims": {{ trim_eta.eta_option.value | json }}
+        }
+      {%- endfor -%}
+    ],
+    "product": {%- if product_eta.pre_order_text != blank -%}
+      {
+        "text": {{ product_eta.pre_order_text.value | json }},
+        "date": {% if product_eta.date != blank %}{{ product_eta.date.value | date: '%Y-%m-%d' | json }}{% else %}null{% endif %}
+      }
+    {%- else -%} null{%- endif %},
+    "shipTime": {{ ship_time | json }},
+    "embroideryShipTime": {{ embroidery_ship_time | json }},
+    "colorMatchShipTime": {{ color_match_ship_time | json }},
+    "rushShipTime": {{ rush_ship_time | json }}
+  }
+</script>
+<script>
+  window.preOrderEta = JSON.parse(document.getElementById('PreOrderEtaData').textContent);
+</script>

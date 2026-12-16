@@ -307,7 +307,7 @@
         "hide_trim_filter": true,
         "hide_filter_silhouette": true,
         "hide_kidscolor_filter": true,
-        "hide_pricing_filter": true,
+        "hide_pricing_filter": false,
         "enable_sorting": true,
         "enable_grid_view_mobile": true,
         "columns_mobile": "2",

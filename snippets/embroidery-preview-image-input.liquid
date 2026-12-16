@@ -1,0 +1,37 @@
+{%- comment -%}
+  Hidden input holding the image used for the embroidery preview (modal) and the cart line item image.
+
+  Picks the first product image whose alt text contains the tag set in
+  Theme settings → Embroidery preview (settings.embroidery_preview_alt_tag, case-insensitive),
+  so merch can order media freely. Falls back to the featured image if no image is tagged
+  or the setting is empty.
+
+  Usage:
+    {% render 'embroidery-preview-image-input', product: product, section: section %}
+{%- endcomment -%}
+{%- liquid
+  assign preview_tag = settings.embroidery_preview_alt_tag | strip | downcase
+  assign preview_media = blank
+
+  if preview_tag != blank
+    for media in product.media
+      if media.media_type == 'image'
+        assign media_alt = media.alt | downcase
+        if media_alt contains preview_tag
+          assign preview_media = media
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  if preview_media == blank
+    assign preview_media = product.featured_media
+  endif
+-%}
+<input
+  type="hidden"
+  name="properties[_product_image]"
+  form="product-form-{{ section.id }}"
+  value="{% if preview_media != blank %}{{ preview_media | image_url: width: 1500 }}{% endif %}"
+>

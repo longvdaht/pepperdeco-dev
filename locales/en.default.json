@@ -62,6 +62,8 @@
       "empty": "No products found",
       "from": "From",
       "show_more": "+ more",
+      "show_more_label": "More colors for {{ product }}",
+      "color_options_label": "Color options for {{ product }}",
       "filter_and_sort": "Filters",
       "filter_by_label": "Filter:",
       "filter_button": "Filters",
@@ -108,7 +110,8 @@
       "checkout": "Checkout",
       "continue": "Continue browsing",
       "empty": "Your cart is empty",
-      "embroidery_lead_time": "Ships in 2 weeks",
+      "embroidery_lead_time": "Ships in 2 Weeks",
+      "rush_lead_time": "Ships in 2 Weeks",
       "fabric_type": "Fabric Type",
       "preorder_eta": "Pre-order, ETA 30 days",
       "review": "Please review your selections, as we embroider exactly what is entered. Embroidered items cannot be returned or exchanged.",
@@ -193,7 +196,7 @@
       "inside": "Inside",
       "outside": "Outside",
       "lining": "Lining",
-      "no_lining": "No Lining",
+      "no_lining": "Unlined",
       "privacy": "Privacy",
       "blackout": "Blackout",
       "room_darkening": "Room Darkening",
@@ -208,23 +211,51 @@
       "rush_shipping": "Add rush shipping +${{ price }}",
       "yard_dropdown_label": "Select your yardage",
       "shade_headrail_ww": {
-        "label": "Headrail depth",
+        "label": "1.5” Headrail Depth",
         "image_alt": "Woven wood shade showing headrail and depth",
         "table": {
-          "header_shade_weight": "Shade weight",
+          "header_shade_weight": "",
           "header_max_size": "1.5” headrail maximum size",
-          "header_width": "Width",
+          "header_width": "Max Width (IN)",
+          "header_width_mobile": "Max W (IN)",
+          "header_length": "Max Length (IN)",
+          "header_length_mobile": "Max L (IN)",
+          "header_sqft": "Max sq ft",
           "light": "Light",
           "medium": "Medium",
           "heavy": "Heavy",
-          "light_value_html": "W: 54\", L: 54\"",
-          "medium_value_html": "W: up to 36\", L: 54\"<br>W: up to 60\", L: 36\"<br>W: > 60”, must have 2.5\"",
-          "heavy_value_html": "W: up to 30\", L: 48\"<br>W: up to 60\", L: 24\"<br>W: > 60\", must have 2.5\""
+          "light_width_value": "90",
+          "light_length_value": "68",
+          "light_sqft_value": "26",
+          "medium_width_value": "90",
+          "medium_length_value": "65",
+          "medium_sqft_value": "21.5",
+          "heavy_width_value": "90",
+          "heavy_length_value": "62",
+          "heavy_sqft_value": "18.1",
         },
         "note_html": {
           "note": "Please note:",
           "outside": "For outside mount, ensure the selected headrail depth is greater than the depth of your window molding.",
           "inside": "For inside mount, ensure the selected headrail depth is less than the depth of your window molding."
+        }
+      },
+      "length_ww": {
+        "table": {
+          "shade_size": "Maximum Shade Sizes:",
+          "light_width_value": "90",
+          "light_length_value": "80",
+          "light_sqft_value": "50",
+          "medium_width_value": "90",
+          "medium_length_value": "78",
+          "medium_sqft_value": "44.5",
+          "heavy_width_value": "90",
+          "heavy_length_value": "64",
+          "heavy_sqft_value": "29",
+        },
+        "note_html": {
+          "note": "Please note:",
+          "length_note": "Because of the material’s weight, each fabric has a maximum overall size, and wider shades have shorter maximum lengths. Select your width first to see every length available for it."
         }
       },
       "media": {
@@ -259,7 +290,16 @@
         "unit_price": "Unit price"
       },
       "personalization": {
-        "confirmation": "I confirm that my personalization is correct. Personalized items cannot be returned, see our return policy for full terms. We are not responsible for misspellings, mistypes, etc."
+        "confirmation": "I confirm that my personalization is correct. Personalized items cannot be returned, see our return policy for full terms. We are not responsible for misspellings, mistypes, etc.",
+        "embroidery_type": "Embroidery type",
+        "error_type_first": "Please select: embroidery type first",
+        "error_typeface_first": "Please select: typeface",
+        "error_type": "Please select: embroidery type",
+        "error_personalization": "Please enter: personalization",
+        "error_thread_color": "Please select: thread color",
+        "error_trim_location": "Please select: trim location",
+        "error_trim_style": "Please select: trim style",
+        "error_confirmation": "Please check: confirmation"
       },
       "share": "Share this product",
       "sold_out": "Sold out",
@@ -290,6 +330,7 @@
       "choose_option_size": "Select your size",
       "choose_option_base": "Select your base",
       "choose_option_construction": "Select construction",
+      "select_thread_color": "Select thread color",
       "unavailable": "SELECT OPTIONS",
       "vendor": "Vendor",
       "video_exit_message": "{{ title }} opens full screen video in same window.",
@@ -325,8 +366,12 @@
       },
       "calculate_dimension": "Calculate dimensions",
       "switch_option": {
+        "fabric_type": "Fabric type",
+        "furniture_type": "Furniture Type",
         "type_title": "Type",
-        "color_title": "Colors"
+        "paper_type": "Paper type",
+        "color_title": "Colors",
+        "style": "Style"
       },
       "shade_headrail": {
         "label": "Headrail Depth",
@@ -388,6 +433,7 @@
           "require": "Requires 4.5” of flat mounting space above the window"
         }
       },
+      "headrail_depth_message" : "Please note: headrail depth updated",
       "wood_finish": "Wood Finish",
       "wood_finishes": "Wood Finishes",
       "choose_options": "Choose options",

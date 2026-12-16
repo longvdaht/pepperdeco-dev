@@ -1,3 +1,33 @@
+/* Moved here from section-simple.css. These style the "Image columns with
+   hover" section, not "Image columns", and they go at the top for the same
+   reason as the rules moved out of that file: section-simple.css was loaded
+   first on the About page, so they lost to anything of matching specificity. */
+.template-page-about .image-columns-with-hover .content-image-text {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: auto;
+}
+
+.template-page-about .image-columns-with-hover .grid__item .image-text {
+    position: relative;
+    bottom: -10px;
+}
+
+.template-page-about .content-image-text .text-in-image{
+    font-family: var(--font-body-family);
+    font-size: 1.6rem;
+    line-height: 1.166666;
+    margin: 0;
+    color: #FFF;
+    font-weight: var(--font-body-medium);
+    text-transform: uppercase;
+    text-align: center;
+    display: inline-block;
+    width: 100%;
+    max-width: 100%;
+}
+
 .template-index .image-columns-with-hover .section-heading-outer {
     margin-block-end: 3rem;
 }

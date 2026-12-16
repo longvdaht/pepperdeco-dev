@@ -1,16 +1,27 @@
 {% comment %}<!-- QuadPay Product Page Widget START -->{% endcomment %}
 
 <div id="qp-container" class="qp-container"><div class="qp-cart">
-  <div id="qp-descrip" class="qp-descrip">4 interest-free payments
-    {% assign quadpay_min = 3500 %}
-    {% assign quadpay_max = 150000 %}
-    {% if cart.total_price < quadpay_min %}
-    on orders <span class="qp--nowrap">over {{ quadpay_min | money_without_trailing_zeros }}</span>
-    {% elsif cart.total_price  > quadpay_max %}
-    on orders <span class="qp--nowrap">up to {{ quadpay_max | money_without_trailing_zeros }}</span>
-    {% else %}
-    of <span class="qp-descrip__price">{{ cart.total_price | divided_by: 4.00 | money_without_trailing_zeros }}</span>
-    {% endif %}
+  {%- comment -%}
+    cart.total_price is after discounts and trade (B2B catalog) pricing.
+    The footer holding this snippet is not re-rendered on cart changes, so
+    CartDrawer.updateAfterpay() in cart-drawer.js rewrites .qp-descrip__text
+    with the same rules; keep both in sync.
+  {%- endcomment -%}
+  {%- liquid
+    assign quadpay_min = 3500
+    assign quadpay_max = 150000
+    assign quadpay_installment = cart.total_price | divided_by: 4.0 | round
+  -%}
+  <div id="qp-descrip" class="qp-descrip" data-qp-min="{{ quadpay_min }}" data-qp-max="{{ quadpay_max }}">4 interest-free payments
+    <span class="qp-descrip__text">
+      {%- if cart.total_price < quadpay_min -%}
+        on orders <span class="qp--nowrap">over {{ quadpay_min | money_without_trailing_zeros }}</span>
+      {%- elsif cart.total_price > quadpay_max -%}
+        on orders <span class="qp--nowrap">up to {{ quadpay_max | money_without_trailing_zeros }}</span>
+      {%- else -%}
+        of <span class="qp-descrip__price">{{ quadpay_installment | money_without_trailing_zeros }}</span>
+      {%- endif -%}
+    </span>
   </div>
   <div id="qp-quadpay" class="qp-quadpay">&nbsp;by
     <div id="qp-quadpay__link" class="qp-quadpay__link">

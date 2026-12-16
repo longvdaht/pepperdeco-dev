@@ -59,6 +59,7 @@
 .rich-text-section__eyebrow--text {
   font-size: var(--subheading-font-size);
   line-height: 1.2;
+  margin: 0;
 }
 
 .rich-text-section__eyebrow--graphic img {
@@ -76,6 +77,7 @@
   line-height: 1.1;
   font-size: var(--heading-size-mobile);
   margin-bottom: var(--spacing-bottom-mobile);
+  max-width: var(--heading-width);
 }
 
 @media (min-width: 768px) {
@@ -94,6 +96,10 @@
   margin-bottom: var(--spacing-bottom);
 }
 
+.template-page-about .rich-text-section__body p {
+  letter-spacing: 0;
+}
+
 .text-align--center .rich-text-section__body {
   margin-left: auto;
   margin-right: auto;
@@ -106,6 +112,12 @@
 /* CTA */
 .rich-text-section__cta {
   margin-bottom: var(--spacing-bottom-mobile);
+}
+
+.template-page-about .rich-text-section__cta .button {
+  min-width: 12rem;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
 }
 
 @media (min-width: 768px) {

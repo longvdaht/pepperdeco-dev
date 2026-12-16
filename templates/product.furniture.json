@@ -34,6 +34,12 @@
           "type": "price",
           "settings": {}
         },
+        "2fc2a15f-b682-4717-a1b1-5769d5d02989": {
+          "type": "okendo_star_rating",
+          "settings": {
+            "group_id": "7bbd1a03-8933-49ff-bb4a-42d468d22d68"
+          }
+        },
         "description_xFVH9B": {
           "type": "description",
           "settings": {}
@@ -44,6 +50,10 @@
             "color_title": "Fabric:",
             "text_under": "<p>LOOKING FOR MORE OPTIONS? EMAIL <a href=\"mailto:HELLO@PEPPER-HOME.COM\" target=\"_blank\" title=\"mailto:HELLO@PEPPER-HOME.COM\">HELLO@PEPPER-HOME.COM</a> TO PLACE YOUR ORDER.</p>"
           }
+        },
+        "switch_option_fabric_type_V4kxg3": {
+          "type": "switch_option_fabric_type",
+          "settings": {}
         },
         "switch_option_type_qaTzij": {
           "type": "switch_option_type",
@@ -64,7 +74,8 @@
           "type": "furniture_calculator",
           "settings": {
             "content": "",
-            "text_link": "HOW TO MEASURE FOR DELIVERY"
+            "text_link": "HOW TO MEASURE FOR DELIVERY",
+            "popup_content_image": "shopify://shop_images/Furniture-Measurement-Delivery-Guide.webp"
           }
         },
         "8e7e69eb-e149-466a-b591-af976db81ba4": {
@@ -83,30 +94,6 @@
             "product": "{{ product.metafields.pepper.swatch_sample.value }}"
           }
         },
-        "b2b_wishlist_project_planner_wishlist_pdp_EewkrG": {
-          "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_pdp/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
-          "settings": {
-            "design": "v2",
-            "button_text": "ADD TO PROJECT",
-            "button_display": "icon_text",
-            "button_icon": "IconBookmark",
-            "custom_icon_svg": "",
-            "button_width": "auto",
-            "button_corner_radius": 12,
-            "trigger_background": "#FFFFFF",
-            "trigger_text_color": "#000000",
-            "trigger_border_color": "",
-            "background": "#FFFFFF",
-            "text_color": "#000000",
-            "primary_button_background": "#121212",
-            "primary_button_text_color": "#FFFFFF",
-            "card_background": "",
-            "card_border_color": "",
-            "tile_background": "",
-            "thumbnail_background": "",
-            "input_background": ""
-          }
-        },
         "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8": {
           "type": "tabset",
           "settings": {}
@@ -115,8 +102,10 @@
       "block_order": [
         "31dc3312-114b-45ef-b606-80c9a4a9cd02",
         "fa95f167-6ea5-46af-81b8-8aed6fa5407e",
+        "2fc2a15f-b682-4717-a1b1-5769d5d02989",
         "description_xFVH9B",
         "switch_option_color_bMKfWM",
+        "switch_option_fabric_type_V4kxg3",
         "switch_option_type_qaTzij",
         "b79821f0-2042-4c25-8a13-b95da3079520",
         "bed_platform_Y3jKDx",
@@ -124,7 +113,6 @@
         "8e7e69eb-e149-466a-b591-af976db81ba4",
         "225ad4ca-9454-494b-89a6-f8902c1991d6",
         "027ec71d-dd6c-4949-8eb7-6006962f8893",
-        "b2b_wishlist_project_planner_wishlist_pdp_EewkrG",
         "0ea508bb-db3a-49ad-90ac-6aa302a0c0c8"
       ],
       "settings": {
@@ -138,9 +126,7 @@
         "padding_top": 40,
         "padding_bottom": 40,
         "padding_top_mobile": 24,
-        "padding_bottom_mobile": 40,
-        "pompom_message": "",
-        "pompom_trims": ""
+        "padding_bottom_mobile": 40
       }
     },
     "product-recommendations": {
@@ -189,7 +175,7 @@
       "settings": {
         "background_color": "",
         "heading": "{{ product.metafields.custom.cushion_firmness_heading.value }}",
-        "description": "<p></p>",
+        "description": "<p>{{ product.metafields.custom.cushion_firmness_description | metafield_tag }}</p>",
         "text_alignment": "center",
         "padding_top": 100,
         "padding_bottom": 80,
@@ -527,6 +513,28 @@
     },
     "1633988363790b2161": {
       "type": "ugc-images",
+      "blocks": {
+        "df231ddf-0be2-4cdc-88f2-249719e6dd5d": {
+          "type": "shopify://apps/covet-instagram-feed-reviews/blocks/app-block-product/577480e8-b5be-4890-968c-06ccfb458c74",
+          "settings": {
+            "show_text": false,
+            "hide_title_if_empty": false,
+            "title_text": "Covet.pics gallery",
+            "title_color": "#000000",
+            "title_size": 22,
+            "subtitle_text": "",
+            "subtitle_color": "#000000",
+            "subtitle_size": 14,
+            "text_alignment": "center",
+            "margin": 20,
+            "custom_html_above": "",
+            "custom_html_below": ""
+          }
+        }
+      },
+      "block_order": [
+        "df231ddf-0be2-4cdc-88f2-249719e6dd5d"
+      ],
       "disabled": true,
       "settings": {
         "apply_new_style": false,
@@ -542,6 +550,18 @@
     },
     "163398841244446eb7": {
       "type": "apps",
+      "blocks": {
+        "c166d93d-961e-4693-ac9e-2391913f984b": {
+          "type": "shopify://apps/okendo/blocks/reviews-widget/bb689e69-ea70-4661-8fb7-ad24a2e23c29",
+          "settings": {
+            "product": "{{ product }}",
+            "widget_type": "reviews_widget"
+          }
+        }
+      },
+      "block_order": [
+        "c166d93d-961e-4693-ac9e-2391913f984b"
+      ],
       "disabled": true,
       "settings": {
         "include_margins": true,
@@ -550,9 +570,10 @@
       }
     },
     "app_review_ECFinm": {
-      "type": "app-review",
-      "name": "Apps - Reviews",
+      "type": "okendo-reviews-group",
+      "name": "Okendo Reviews - Group",
       "settings": {
+        "group_id": "7bbd1a03-8933-49ff-bb4a-42d468d22d68",
         "include_margins": true,
         "padded": true,
         "color_scheme": "background-primary"

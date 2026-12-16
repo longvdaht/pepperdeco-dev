@@ -1,11 +1,8 @@
 {%- style -%}
-  [data-section-id="{{ section.id }}"] {
-    background-color: {{ section.settings.background_color }};
-  }
-
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top_mobile }}px;
     padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background_color }};
   }
 
   @media screen and (min-width: 750px) {
@@ -37,7 +34,6 @@
 {
   "name": "Custom Code",
   "tag": "section",
-  "class": "spaced-section",
   "settings": [
     {
       "type": "color",

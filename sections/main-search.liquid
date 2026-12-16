@@ -87,6 +87,9 @@
   .template-search__results .card-information {
     padding-bottom: 1.6rem;
   }
+  .template-search__results .type-product .card-information {
+    padding-top: 1.6rem;
+  }
   @media (min-width: 40rem) {
     .template-search__results .card-information {
       padding-bottom: 2.4rem;
@@ -146,7 +149,7 @@
               </div>
             </div>
 
-            <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
+            <span class="predictive-search-status visually-hidden visually-hidden--sr" role="status" aria-hidden="true"></span>
 
             <button
               type="submit"
@@ -172,7 +175,7 @@
   {%- if search.performed and search.results.size > 0 -%}
     {% paginate search.results by 24 %}
       <div class="template-search__results page-width  {{ search.results_count }}">
-        <ul class="grid mobile-one-half desktop-one-quarter list-unstyled product-grid" role="list">
+        <ul class="grid mobile-one-half desktop-one-quarter list-unstyled product-grid{% if settings.show_type_in_title_search_page %} search-list-title-type-inline{% endif %}" role="list">
           {%- for item in search.results -%}
             {%- if item.tags contains 'no search' -%}
             {%- else -%}
@@ -184,7 +187,8 @@
                   {%- when 'product' -%}
                     {% render 'product-card',
                       product: item,
-                      show_secondary_image: true
+                      show_secondary_image: true,
+                      show_type_in_title: settings.show_type_in_title_search_page
                     %}
                   {%- when 'article' -%}
                     {% render 'article-card', article: item, mobile_per_row: 1, desktop_per_row: 4 %}

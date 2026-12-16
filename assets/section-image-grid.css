@@ -49,3 +49,16 @@
     place-content: center center;
   }
 }
+
+.template-page-about .spaced-section .section-outer.section-image-grid {
+  padding-top: 1.6rem;
+}
+
+.template-page-about .section-image-grid .section-heading {
+  margin-bottom: .8rem;
+  margin-top: 0;
+}
+
+.template-page-about .image-grid-carousel-outer .grid__item {
+  padding-inline: .9rem;
+}

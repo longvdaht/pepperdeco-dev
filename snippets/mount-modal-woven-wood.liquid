@@ -1,0 +1,73 @@
+{%- liquid
+  assign heading = section.settings.mount_popup_title
+  if heading == blank
+    assign heading = 'products.product.mount_modal.title' | t
+  endif
+  assign inside_image = section.settings.mount_inside_image
+  assign outside_image = section.settings.mount_outside_image
+-%}
+<details-modal id="MountModal" class="product__modal mount-modal mount-modal--woven-wood" {{ block.shopify_attributes }}>
+  <details>
+  <summary
+    class="modal__toggle"
+    aria-haspopup="dialog"
+    aria-label="{{ heading | strip_html }}"
+  >
+    <span class="option-link">?</span>
+  </summary>
+  <div
+      class="product-modal modal__content"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ heading | strip_html }}"
+  >
+      <div class="modal-overlay"></div>
+      <div class="product-modal__content" tabindex="-1">
+      <div id="mount-modal-content" class="mount-modal-content">
+        <div class="product-modal__content--heading">{{ heading }}</div>
+        <div class="mount-modal-content-wrapper">
+          <div class="mount-inside mount-item">
+            <div class="mount-item-wrapper">
+              <div class="mount-image">
+                {%- if inside_image != blank -%}
+                  {{ inside_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '300, 400, 600, 800', alt: section.settings.mount_inside_title }}
+                {%- else -%}
+                  <img src="{{ 'woven-wooden-flat-illustration.png' | asset_url }}" alt="{{ section.settings.mount_inside_title }}" loading="lazy">
+                {%- endif -%}
+              </div>
+              <div class="mount-content">
+                <span class="mount-title">{{ section.settings.mount_inside_title }}</span>
+                <span class="mount-description">{{ section.settings.mount_inside_description | newline_to_br }}</span>
+                <span class="mount-require">{{ section.settings.mount_inside_require | newline_to_br }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mount-outside mount-item">
+            <div class="mount-item-wrapper">
+              <div class="mount-image">
+                {%- if outside_image != blank -%}
+                  {{ outside_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '300, 400, 600, 800', alt: section.settings.mount_outside_title }}
+                {%- else -%}
+                  <img src="{{ 'woven-wooden-flat-illustration-outside.png' | asset_url }}" alt="{{ section.settings.mount_outside_title }}" loading="lazy">
+                {%- endif -%}
+              </div>
+              <div class="mount-content">
+                <span class="mount-title">{{ section.settings.mount_outside_title }}</span>
+                <span class="mount-description">{{ section.settings.mount_outside_description | newline_to_br }}</span>
+                <span class="mount-require">{{ section.settings.mount_outside_require | newline_to_br }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button
+            type="button"
+            class="modal__close-button link button-unstyled focus-inset"
+            aria-label="{{ 'accessibility.close' | t }}"
+        >
+            {%- render 'icon-close' -%}
+        </button>
+      </div>
+    </div>
+  </div>
+  </details>
+</details-modal>

@@ -48,6 +48,45 @@ if (!customElements.get("product-form")) {
         this.formCurtain.setAttribute('novalidate', 'novalidate');
       }
 
+      // Bed platform → add as property on main product. Line item properties display in the
+      // order they are sent, so place Base Construction with the other option selections
+      // (before Original Price / Trade Discount and the ship/lead-time properties).
+      appendBedConstructionProperties(formData) {
+        const bedRadioChecked = document.querySelector('.bed-platform-checkbox:checked');
+        if (!bedRadioChecked) return;
+
+        const bedLabel = document.querySelector('label[for="' + bedRadioChecked.id + '"]');
+        const bedTitle = bedLabel ? bedLabel.textContent.trim() : '';
+        const bedPriceCents = parseInt(bedRadioChecked.dataset.price || 0);
+        let bedTitleWithPrice = bedTitle;
+        const bedEntries = [];
+
+        if (bedPriceCents > 0) {
+          const bedPriceFormatted = '$' + (bedPriceCents / 100).toFixed(2).replace(/\.00$/, '');
+          bedTitleWithPrice = bedTitle + ' +' + bedPriceFormatted;
+          bedEntries.push(['properties[_Base Construction Price]', bedPriceFormatted]);
+        }
+        bedEntries.push(['properties[Base Construction]', bedTitleWithPrice]);
+        const bedSize = bedRadioChecked.dataset.name;
+        if (bedSize) {
+          bedEntries.push(['properties[_Base Construction Size]', bedSize]);
+        }
+
+        const insertBeforeKeys = [
+          'properties[Original Price]',
+          'properties[Trade Discount]',
+          'properties[Estimated Shipping]',
+          'properties[Estimated Ship]',
+        ];
+        const entries = Array.from(formData.entries());
+        let insertIndex = entries.findIndex(([key]) => insertBeforeKeys.includes(key));
+        if (insertIndex === -1) insertIndex = entries.length;
+        entries.splice(insertIndex, 0, ...bedEntries);
+
+        new Set(entries.map(([key]) => key)).forEach((key) => formData.delete(key));
+        entries.forEach(([key, value]) => formData.append(key, value));
+      }
+
       onSubmitHandler(evt) {
         evt.preventDefault();
         const submitButton = this.querySelector('[type="submit"]');
@@ -490,26 +529,8 @@ if (!customElements.get("product-form")) {
             this.cartDrawer?.getSectionsToRender().map((section) => section.id)
           );
           formData.append("sections_url", window.location.pathname);
-
-          // Bed platform → add as property on main product
-          const bedRadioChecked = document.querySelector('.bed-platform-checkbox:checked');
-          if (bedRadioChecked) {
-            const bedLabel = document.querySelector('label[for="' + bedRadioChecked.id + '"]');
-            const bedTitle = bedLabel ? bedLabel.textContent.trim() : '';
-            const bedPriceCents = parseInt(bedRadioChecked.dataset.price || 0);
-            let bedTitleWithPrice = bedTitle;
-
-            if (bedPriceCents > 0) {
-              const bedPriceFormatted = '$' + (bedPriceCents / 100).toFixed(2).replace(/\.00$/, '');
-              bedTitleWithPrice = bedTitle + ' +' + bedPriceFormatted;
-              formData.append('properties[_Base Construction Price]', bedPriceFormatted);
-            }
-            formData.append('properties[Base Construction]', bedTitleWithPrice);
-            const bedSize = bedRadioChecked.dataset.name;
-            if (bedSize) {
-              formData.append('properties[_Base Construction Size]', bedSize);
-            }
-          }
+          if (typeof appendPreOrderEtaProperties === 'function') appendPreOrderEtaProperties(formData);
+          this.appendBedConstructionProperties(formData);
 
           config.body = formData;
 
@@ -605,26 +626,8 @@ if (!customElements.get("product-form")) {
             this.cartDrawer?.getSectionsToRender().map((section) => section.id)
           );
           formData.append("sections_url", window.location.pathname);
-
-          // Bed platform → add as property on main product
-          const bedRadioChecked = document.querySelector('.bed-platform-checkbox:checked');
-          if (bedRadioChecked) {
-            const bedLabel = document.querySelector('label[for="' + bedRadioChecked.id + '"]');
-            const bedTitle = bedLabel ? bedLabel.textContent.trim() : '';
-            const bedPriceCents = parseInt(bedRadioChecked.dataset.price || 0);
-            let bedTitleWithPrice = bedTitle;
-
-            if (bedPriceCents > 0) {
-              const bedPriceFormatted = '$' + (bedPriceCents / 100).toFixed(2).replace(/\.00$/, '');
-              bedTitleWithPrice = bedTitle + ' +' + bedPriceFormatted;
-              formData.append('properties[_Base Construction Price]', bedPriceFormatted);
-            }
-            formData.append('properties[Base Construction]', bedTitleWithPrice);
-            const bedSize = bedRadioChecked.dataset.name;
-            if (bedSize) {
-              formData.append('properties[_Base Construction Size]', bedSize);
-            }
-          }
+          if (typeof appendPreOrderEtaProperties === 'function') appendPreOrderEtaProperties(formData);
+          this.appendBedConstructionProperties(formData);
 
           let customPiping = false;
           for (var pair of formData.entries()) {

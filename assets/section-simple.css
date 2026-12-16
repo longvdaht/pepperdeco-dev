@@ -49,23 +49,6 @@
     gap: 0;
 }
 
-@media screen and (max-width: 40em) {
-    .template-page-about .section-image-columns .section-heading {
-        font-size: 16px;
-    }
-
-    .template-page-about .section-image-columns .section-subheading.intro {
-        font-size: 12px;
-    }
-
-    .template-page-about .section-image-columns .grid__item {
-      padding: 3rem 1.2rem;
-        /* padding-left: 1.2rem; */
-        /* padding-right: 1.2rem; */
-      
-    }
-}
-
 .template-page-about .section-simple .rte {
     max-width: 69rem;
     width: 100%;
@@ -76,30 +59,6 @@
     margin-left: auto;
     margin-right: auto;
     padding: 0 3rem;
-}
-
-.template-page-about .section-image-columns .section-heading-outer {
-    margin-bottom: 3.6rem;
-}
-
-.template-page-about .section-image-columns .section-heading {
-    font-size: 1.6rem;
-    line-height: 1.166666;
-    font-family: var(--font-body-family);
-    font-weight: var(--font-body-bold);
-    letter-spacing: var(--font-body-spacing);
-    text-transform: uppercase;
-    padding: 0 1rem;
-    margin: 0 0 .7rem;
-}
-
-.template-page-about .section-image-columns .section-subheading.intro {
-    font-family: var(--font-body-family);
-    font-size: 1.2rem;
-    font-weight: var(--font-body-weight);
-    letter-spacing: var(--font-body-spacing);
-    line-height: 1.625;
-    text-transform: uppercase;
 }
 
 .template-page-about .section-simple .button--secondary {
@@ -154,50 +113,4 @@
 .template-page-about .section-image-content-full-w .rte p {
       line-height: 2;
     font-size: 1.2rem;
-}
-
-.template-page-about .section-image-columns.image-columns-not-with .grid__item .h6 {
-    font-size: 1rem;
-  color: rgb(var(--color-base-text));
-}
-
-.template-page-about .image-columns-with-hover .content-image-text {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    height: auto;
-}
-
-.template-page-about .image-columns-with-hover .grid__item .image-text {
-    position: relative;
-    bottom: -10px;
-}
-
-.template-page-about .content-image-text .text-in-image{
-    font-family: var(--font-body-family);
-    font-size: 1.6rem;
-    line-height: 1.166666;
-    margin: 0;
-    color: #FFF;
-    font-weight: var(--font-body-medium);
-    text-transform: uppercase;
-    text-align: center;
-    display: inline-block;
-    width: 100%;
-    max-width: 100%;
-}
-
-@media(max-width: 767px) {
-    .template-page-about .section-image-columns.section-image-columns-full-w ul.column-grid.grid.grid {
-        grid-template-columns: 1fr 2fr 1fr;
-    } 
-     
-    .template-page-about .section-image-columns-full-w .column-grid .grid__item .media.media--contain {
-       height: 100%;
-    }
-    .template-page-about .section-image-columns .column-grid .grid__item .media.media--contain > img {
-       height: 100%;
-       width: 100%;
-       object-fit: cover;
-    }
 }

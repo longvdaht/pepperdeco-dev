@@ -1,3 +1,5 @@
+{%- comment -%} Full product name as shown in the H1, used in quantity labels {%- endcomment -%}
+{%- assign product_full_title = product.title | append: ' ' | append: product.metafields.pepper.type.value | strip -%}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
 <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-rte.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -13,9 +15,7 @@
   <script id="EnableZoomOnHover-main" src="{{ 'magnify.js' | asset_url }}" defer="defer"></script>
 {% endif %}
 
-<script>
-  var preorder_eta_pom_pom = {{ product.metafields.custom.pre_order_eta.value | json }};
-</script>
+{% render 'pre-order-eta-data', product: product %}
 {%- assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' -%}
 {% render 'breadcrumb-pdp' %}
 {%- style -%}
@@ -49,7 +49,7 @@
       {%- endfor -%}
     </div>
     <div class="grid__item mobile-one desktop-two-thirds product-media-wrapper product-media-{{ section.settings.media_thumbnail }}">
-      <a class="skip-to-content-link visually-hidden" href="#ProductInfo-{{ section.id }}">
+      <a class="skip-to-content-link visually-hidden visually-hidden--sr" href="#ProductInfo-{{ section.id }}">
         {{ 'accessibility.skip_to_product_info' | t }}
       </a>
       <slider-component class="{% unless section.settings.show_buttons %} slider-hide-buttons{% endunless %}{% unless section.settings.show_dots %} slider-hide-dots{% endunless %} thumbnail-slider">
@@ -237,6 +237,7 @@
                       id="video-{{ section.id }}" playsinline controls loop autoplay muted preload="metadata">
                         <source data-src="{{ video_source.url }}">
                     </video>
+                    {% render 'video-schema', media: media, video_source: video_source %}
                   </div>
                 </div>
                 {% assign media_alt_text = media.alt | downcase %}
@@ -257,10 +258,10 @@
             endif
           -%}
         </ul>
-        {% if section.settings.enable_zoom_mobile %}
-          <div class="zoom-wrapper">
-            <button class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
-            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>            <button class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out' %}</button>
+        {% if section.settings.enable_zoom or section.settings.enable_zoom_mobile %}
+          <div class="zoom-wrapper{% if section.settings.enable_zoom_mobile %} zoom-wrapper--mobile{% endif %}{% if section.settings.enable_zoom %} zoom-wrapper--desktop{% endif %}">
+            <button type="button" class="zoom-in zoom-btn" aria-label="Zoom in">{% render 'icon-zoom-in-new' %}</button>
+            <button type="button" class="zoom-out zoom-btn hidden" aria-label="Zoom out">{% render 'icon-zoom-out-new' %}</button>
           </div>
         {% endif %}
         <div class="slider-dots no-js-hidden">
@@ -596,11 +597,12 @@
                               <button
                                 class="quantity__button no-js-hidden"
                                 name="minus"
+                                aria-label="{{ 'products.product.quantity.decrease' | t: product: product_full_title | escape }}"
                                 type="button"
                               >
                                 <span class="minus"></span>
                               </button>
-                              <label for="yard-quantity-input" class="visually-hidden">
+                              <label for="yard-quantity-input" class="visually-hidden visually-hidden--sr">
                                 {% if product.type == 'Curtain' %}
                                   {{ 'products.product.quantity.curtain_label' | t }}
                                 {% elsif product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %}
@@ -619,11 +621,9 @@
                               <button
                                 class="quantity__button no-js-hidden"
                                 name="plus"
+                                aria-label="{{ 'products.product.quantity.increase' | t: product: product_full_title | escape }}"
                                 type="button"
                               >
-                                <span class="visually-hidden">
-                                  {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
-                                </span>
                                 <span class="plus"></span>
                               </button>
                             </div>
@@ -887,6 +887,7 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' or product.type == 'Artwork' %}{% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %} visually-hidden{% endunless %}{% endif %}"
                     name="minus"
+                    aria-label="{{ 'products.product.quantity.decrease' | t: product: product_full_title | escape }}"
                     type="button"
                     {% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' %}
                       {% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %}
@@ -894,9 +895,6 @@
                       {% endunless %}
                     {% endif %}
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
-                    </span>
                     -
                   </button>
                   <input
@@ -919,11 +917,9 @@
                   <button
                     class="quantity__button no-js-hidden{% if product.type == 'Fabric By The Yard' or product.type == 'Wallpaper' or product.type == 'Artwork' %}{% unless product.type == 'Wallpaper' and product.tags contains 'solid grasscloth' %} visually-hidden{% endunless %}{% endif %}"
                     name="plus"
+                    aria-label="{{ 'products.product.quantity.increase' | t: product: product_full_title | escape }}"
                     type="button"
                   >
-                    <span class="visually-hidden">
-                      {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
-                    </span>
                     +
                   </button>
                 </quantity-input>
@@ -970,7 +966,10 @@
                     <span class="product-form__error-message"></span>
                   </div>
                   {%- form 'product', product, id: product_form_id, class: 'form', data-type: 'add-to-cart-form', data-product-id: product.id -%}
-                    {% if product.template_suffix contains 'wallpaper-minimum' or product.template_suffix contains 'wallpaper-panels' %}
+                    {% if product.template_suffix contains 'wallpaper-minimum' 
+                      or product.template_suffix contains 'wallpaper-panels' 
+                      or product.template_suffix contains 'wallpaper-grassc' 
+                    %}
                       <input type="hidden" name="properties[_wallpaper_minimum]" value="true">
                     {% endif %}
                     <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
@@ -1010,6 +1009,8 @@
                         assign original_price = product.selected_or_first_available_variant.price | times: 1.0 | divided_by: multiplier | round
                         assign original_price_with_qty = original_price | times: minimum
                       -%}
+                      {%- capture b2b_promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+                      {%- if b2b_promo_mode == blank -%}
                       <input type="hidden" 
                               name="properties[Original Price]" 
                               id="b2b-original-price-input"
@@ -1017,6 +1018,7 @@
                       <input type="hidden" 
                             name="properties[Trade Discount]" 
                             value="{{ discount_percent }}%">
+                      {%- endif -%}
                     {%- endif -%}
 
                     <div class="product-form__buttons">
@@ -1069,7 +1071,7 @@
                 <label for="{{ section.id }}-color-matching" class="form__label">
                   {{- 'products.product.color_matching' | t -}}
                 </label>
-                <label for="{{ section.id }}-color-matching-order" class="form__label visually-hidden">
+                <label for="{{ section.id }}-color-matching-order" class="form__label visually-hidden visually-hidden--sr">
                   {{ 'products.product.color_matching_order' | t }}
                 </label>
                 <input
@@ -1112,12 +1114,7 @@
               <script src="{{ 'html2canvas.min.js' | asset_url }}" defer></script>
               {%- assign embroidery_product = block.settings.product -%}
               {%- if template.suffix contains 'pouch' -%}
-                <input
-                  type="hidden"
-                  name="properties[_product_image]"
-                  form="product-form-{{ section.id }}"
-                  value="{{ product.media.last | image_url: width: 1500 }}"
-                >
+                {%- render 'embroidery-preview-image-input', product: product, section: section -%}
               {%- endif -%}
               {% unless product.metafields.custom.disable_personalization %}
                 <details-modal class="product__modal product__modal-embroidery">
@@ -1274,42 +1271,6 @@
     </div>
   </div>
 </div>
-
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org/",
-    "@type": "Product",
-    "name": {{ product.title | json }},
-    "url": {{ shop.url | append: product.url | json }},
-    {%- if product.selected_or_first_available_variant.featured_media -%}
-      "image": [
-        {{ product.selected_or_first_available_variant.featured_media | image_url: width: product.selected_or_first_available_variant.featured_media.preview_image.width | prepend: "https:" | json }}
-      ],
-    {%- endif -%}
-    "description": {{ product.description | strip_html | json }},
-    {%- if product.selected_or_first_available_variant.sku != blank -%}
-      "sku": {{ product.selected_or_first_available_variant.sku | json }},
-    {%- endif -%}
-    "brand": {
-      "@type": "Thing",
-      "name": {{ product.vendor | json }}
-    },
-    "offers": [
-      {%- for variant in product.variants -%}
-        {
-          "@type" : "Offer",
-          {%- if variant.sku != blank -%}
-            "sku": {{ variant.sku | json }},
-          {%- endif -%}
-          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
-          "price" : {{ variant.price | divided_by: 100.00 | json }},
-          "priceCurrency" : {{ cart.currency.iso_code | json }},
-          "url" : {{ shop.url | append: variant.url | json }}
-        }{% unless forloop.last %},{% endunless %}
-      {%- endfor -%}
-    ]
-  }
-</script>
 
 {% schema %}
 {

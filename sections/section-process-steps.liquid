@@ -1,0 +1,250 @@
+{{ 'section-process-steps.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  comment
+    Desktop reads down the first column and then down the second (steps 1-2 on
+    the left, 3-4 on the right), so the grid needs to know how many rows there
+    are before it can fill column by column.
+  endcomment
+  assign step_count = section.blocks.size
+  assign row_count = step_count | plus: 1 | divided_by: 2
+-%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .process-steps {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    {%- if section.settings.color_scheme == 'custom' and section.settings.custom_background != blank %}
+      background-color: {{ section.settings.custom_background }};
+    {%- endif %}
+  }
+  @media (min-width: 768px) {
+    #shopify-section-{{ section.id }} .process-steps {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="process-steps section-color-{{ section.settings.color_scheme }}">
+  <div class="process-steps__wrapper">
+    {%- if section.settings.subheading != blank or section.settings.heading != blank -%}
+      <div class="process-steps__header">
+        {%- if section.settings.subheading != blank -%}
+          <p class="process-steps__subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="process-steps__heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if step_count > 0 -%}
+      <ol class="process-steps__list" role="list" style="--rows: {{ row_count }};">
+        {%- for block in section.blocks -%}
+          <li class="process-steps__item" {{ block.shopify_attributes }}>
+            <div class="process-steps__media">
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 400
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '120, 240, 400',
+                    sizes: '112px',
+                    alt: block.settings.image.alt
+                }}
+              {%- elsif request.design_mode -%}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+            </div>
+
+            <div class="process-steps__text">
+              {%- if block.settings.label != blank or block.settings.title != blank -%}
+                <h3 class="process-steps__title">
+                  {%- if block.settings.label != blank -%}
+                    <em>{{ block.settings.label | escape }}</em>
+                  {%- endif %}
+                  {{ block.settings.title }}
+                </h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <div class="process-steps__body rte">{{ block.settings.text }}</div>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Process steps",
+  "tag": "section",
+  "class": "section-process-steps",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "How it works"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italics for the script style shown in the design.",
+      "default": "<em>The Pepper Process</em>"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        {
+          "value": "background-primary",
+          "label": "Primary"
+        },
+        {
+          "value": "background-secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "background-primary"
+    },
+    {
+      "type": "color",
+      "id": "custom_background",
+      "label": "Background color",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.color_scheme == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top (mobile)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom (mobile)",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Shown in italics before the title, e.g. \"Step 1:\"",
+          "default": "Step 1:"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "Select Your Item"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Design a whole room or start with a single piece. Window treatments, furniture, pillows and more.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Process steps",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "label": "Step 1:",
+            "title": "Select Your Item",
+            "text": "<p>Design a whole room or start with a single piece. Window treatments, furniture, pillows and more.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Step 2:",
+            "title": "Pick Your Fabric",
+            "text": "<p>Explore our extensive fabric library. Expertly curated and exclusive to us.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Step 3:",
+            "title": "Make it Custom",
+            "text": "<p>Designed by you, down to the last detail—measurements, finishes and more.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Step 4:",
+            "title": "Ready in Weeks",
+            "text": "<p>Sustainably made, your custom piece ships in weeks, not months.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

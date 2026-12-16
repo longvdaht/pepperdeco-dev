@@ -1,19 +1,44 @@
-
+{%- comment -%}
+  Tier popup on PDP price.
+  - Wallpaper products: tiers from Theme settings > Wallpaper pricing tiers.
+  - Everything else: fabric tiers from the `tier_group` metaobject.
+  Sections can hide this popup via the `hide_tier_popup` setting (see block-price.liquid).
+{%- endcomment -%}
 <div class="tier-popup">
   <h2 class="tier-popup__title display">Tiers:</h2>
   <div class="tier-content">
-    {%  assign tier_group = metaobjects['tier_group'].values | sort_natural: 'order' %}
-    {% for group in tier_group %}
-      {% if group.tier_item.value.size > 0 %}
-      <div class="tier-content-item">
-        <span class="tier-content-item__title">{{ group.tier_title }}:</span>
-        <ul class="tier-content-item__items">
-          {% for item in group.tier_item.value %}
-            <li>{{ item }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}  
-    {% endfor %}
+    {%- if product.type contains 'Wallpaper' -%}
+      {%- for i in (1..3) -%}
+        {%- assign title_key = 'wallpaper_tier_' | append: i | append: '_title' -%}
+        {%- assign items_key = 'wallpaper_tier_' | append: i | append: '_items' -%}
+        {%- assign tier_items = settings[items_key] | newline_to_br | split: '<br />' -%}
+        {%- capture tier_list -%}
+          {%- for item in tier_items -%}
+            {%- assign item_text = item | strip -%}
+            {%- if item_text != blank -%}<li>{{ item_text }}</li>{%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if tier_list != blank -%}
+          <div class="tier-content-item">
+            <span class="tier-content-item__title">{{ settings[title_key] }}:</span>
+            <ul class="tier-content-item__items">{{ tier_list }}</ul>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%  assign tier_group = metaobjects['tier_group'].values | sort_natural: 'order' %}
+      {% for group in tier_group %}
+        {% if group.tier_item.value.size > 0 %}
+        <div class="tier-content-item">
+          <span class="tier-content-item__title">{{ group.tier_title }}:</span>
+          <ul class="tier-content-item__items">
+            {% for item in group.tier_item.value %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      {% endfor %}
+    {%- endif -%}
   </div>
 </div>

@@ -29,14 +29,6 @@
   }
 </style>
 
-{% comment %}theme-check-disable{% endcomment %}
-{% assign found_a_gallery = false %}
-{% assign gallery = product.metafields.global['Covet-Gallery'] %}
-{% if gallery == 'true' %}
-  {% assign found_a_gallery = true %}
-{% endif %}
-{% comment %}theme-check-enable{% endcomment %}
-
 {%- assign grid_mobile_column = 'one-half' -%}
 {%- assign grid_desktop_column = 'one-quarter' -%}
 
@@ -44,7 +36,7 @@
   {%- assign grid_desktop_column = section.blocks.size -%}
 {%- endif -%}
 
-{% if found_a_gallery == true or section.blocks.size > 1 %}
+{% if section.blocks.size > 1 %}
   <div class="section-outer section-ugc-images{% if section.settings.is_slider %} section-ugc-images-slider{% endif %}{% if section.settings.apply_new_style %} center-big-text{% endif %}{% if section.settings.section_full_width == "yes" %} section-ugc-content-full-w {% endif %} center{% if section.settings.hub_section != "" %} section-hub-content section-hub-{{ section.settings.hub_section }}{% endif %}">
     {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
       <div class="section-heading-outer page-width">
@@ -233,11 +225,9 @@
                   {%- endif -%}
                 </{% if section.settings.is_slider %}li{% else %}div{% endif %}>
               {%- when '@app' -%}
-                {% if found_a_gallery == true %}
-                  <div class="grid__item--full{% if section.settings.is_slider %} carousel-cell{% endif %}" {{ block.shopify_attributes }}>
-                    {% render block %}
-                  </div>
-                {% endif %}
+                <div class="grid__item--full{% if section.settings.is_slider %} carousel-cell{% endif %}" {{ block.shopify_attributes }}>
+                  {% render block %}
+                </div>
             {%- endcase -%}
           {%- endfor -%}
         {% endif %}
@@ -255,50 +245,37 @@
               ></button>
             {% endfor %}
           </div>
-          <div class="section-ugc-button">
-            {%- if section.settings.label_view_all != blank and section.settings.link_view_all != blank -%}
+          <div class="slider-buttons no-js-hidden">
+            <button
+              type="button"
+              class="slider-button slider-button--prev"
+              name="previous"
+              aria-label="{{ 'accessibility.previous_slide' | t }}"
+            >
+              {% render 'icon-arrow-left' %}
+            </button>
+            <div class="slider-counter caption">
+              <span class="slider-counter--current">1</span>
+              <span aria-hidden="true"> / </span>
+              <span class="visually-hidden">{{ 'accessibility.of' | t }}</span>
+              <span class="slider-counter--total">{{ section.blocks.size }}</span>
+            </div>
+            <button
+              type="button"
+              class="slider-button slider-button--next"
+              name="next"
+              aria-label="{{ 'accessibility.next_slide' | t }}"
+            >
+              {% render 'icon-arrow-right' %}
+            </button>
+          </div>
+          {%- if section.settings.label_view_all != blank and section.settings.link_view_all != blank -%}
+            <div class="section-ugc-button">
               <div class="action-view-all">
                 <a href="{{ section.settings.link_view_all }}"{% if section.settings.is_slider %} class="btn"{% endif %}>{{ section.settings.label_view_all }}</a>
               </div>
-            {%- endif -%}
-            <div class="slider-buttons no-js-hidden">
-              <button
-                type="button"
-                class="slider-button slider-button--prev"
-                name="previous"
-                aria-label="{{ 'accessibility.previous_slide' | t }}"
-              >
-                {% unless section.settings.is_slider %}
-                  {% render 'icon-arrow-left' %}
-                {% else %}
-                  <svg width="10" height="11" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M9.85543 11C9.85543 10.6224 9.85543 10.2812 9.85543 10.2005C9.85543 10.1354 9.85543 10.0729 9.85543 10.0078L1.77124 5.44271L9.8879 0.989583C9.89151 0.638021 9.89872 0.302083 9.90233 0L0 5.43229L9.85543 11Z" fill="#231F20"/>
-                              </svg>
-                {% endunless %}
-
-              </button>
-              <div class="slider-counter caption">
-                <span class="slider-counter--current">1</span>
-                <span aria-hidden="true"> / </span>
-                <span class="visually-hidden">{{ 'accessibility.of' | t }}</span>
-                <span class="slider-counter--total">{{ section.blocks.size }}</span>
-              </div>
-              <button
-                type="button"
-                class="slider-button slider-button--next"
-                name="next"
-                aria-label="{{ 'accessibility.next_slide' | t }}"
-              >
-                {% unless section.settings.is_slider %}
-                  {% render 'icon-arrow-right' %}
-                {% else %}
-                  <svg width="10" height="11" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M0.14462 0C0.14462 0.377604 0.14462 0.71875 0.14462 0.799479C0.14462 0.864583 0.14462 0.927083 0.14462 0.992187L8.22521 5.55729L0.108546 10.0104C0.104939 10.362 0.0977236 10.6979 0.0941162 11L9.99644 5.56771L0.14462 0Z" fill="#231F20"/>
-                  </svg>
-                {% endunless %}
-              </button>
             </div>
-          </div>
+          {%- endif -%}
         </slider-component>
       {% else %}
         </div>

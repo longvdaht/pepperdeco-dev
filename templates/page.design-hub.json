@@ -68,16 +68,16 @@
           "settings": {
             "title": "ROMAN SHADES",
             "title_content": "ROMAN SHADE GUIDES",
-            "article_1": "",
+            "article_1": "shopify://pages/curtain-calculator",
             "cover_article_1": "shopify://shop_images/Resource-Roman-Calculator-Desktop.png",
             "article_2": "shopify://blogs/the-thread/roman-shade-faqs",
             "article_3": "shopify://blogs/the-thread/roman-shade-measurement-guide",
             "article_4": "shopify://blogs/the-thread/roman-shade-construction-guide",
-            "article_5": "shopify://blogs/the-thread/fabric-care-guide",
-            "cover_article_5": "shopify://shop_images/Resource-Fabric-Care-Guide-Desktop.png",
-            "article_6": "shopify://blogs/the-thread/paint-guide-fabric",
+            "article_5": "shopify://blogs/the-thread/woven-wood-shade-faqs",
+            "article_6": "shopify://blogs/the-thread/fabric-care-guide",
+            "cover_article_6": "shopify://shop_images/Resource-Fabric-Care-Guide-Desktop.png",
             "article_7": "shopify://blogs/the-thread/curtain-trim-what-its-all-about",
-            "article_8": "",
+            "article_8": "shopify://blogs/the-thread/paint-guide-fabric",
             "article_9": "",
             "article_10": "",
             "article_11": "",
@@ -110,19 +110,19 @@
           "settings": {
             "title": "FURNITURE",
             "title_content": "FURNITURE GUIDES",
-            "article_1": "shopify://blogs/the-thread/furniture-faqs",
-            "article_2": "shopify://blogs/the-thread/fabric-guide",
-            "article_3": "shopify://blogs/the-thread/bed-and-headboard-style-overview",
+            "article_1": "https://cdn.shopify.com/s/files/1/2137/1325/files/PepperHome-Furniture-Tear-Sheets.pdf?v=1790361631",
+            "cover_article_1": "shopify://shop_images/Resource-Furniture-Tear-Sheets-Desktop.png",
+            "article_2": "shopify://blogs/the-thread/fabric-care-guide",
+            "article_3": "shopify://blogs/the-thread/furniture-faqs",
             "article_4": "shopify://blogs/the-thread/bed-assembly-guide",
             "article_5": "shopify://blogs/the-thread/bench-customization-guide",
-            "article_6": "https://cdn.shopify.com/s/files/1/2137/1325/files/PepperHome-Furniture-Tear-Sheets.pdf?v=1752282235",
-            "cover_article_6": "shopify://shop_images/Resource-Furniture-Tear-Sheets-Desktop.png",
+            "article_6": "shopify://blogs/the-thread/bed-and-headboard-style-overview",
             "article_7": "shopify://blogs/the-thread/bed-customization-guide",
             "article_8": "shopify://blogs/the-thread/sofa-sectional-customization-guide",
             "article_9": "shopify://blogs/the-thread/chair-customization-guide",
-            "article_10": "shopify://blogs/the-thread/fabric-faqs",
+            "article_10": "shopify://blogs/the-thread/bed-and-headboard-style-overview",
             "article_11": "shopify://blogs/the-thread/paint-guide-fabric",
-            "article_12": "shopify://blogs/the-thread/fabric-care-guide"
+            "article_12": "shopify://blogs/the-thread/fabric-guide"
           }
         },
         "product_guide_item_qFT6XJ": {
@@ -179,7 +179,8 @@
             "article_1": "shopify://blogs/the-thread/cornice-and-valence-faqs",
             "article_2": "shopify://blogs/the-thread/cornice-and-valence-measurement-guide",
             "article_3": "shopify://blogs/the-thread/cornice-vs-valence-whats-the-difference",
-            "article_4": "",
+            "article_4": "shopify://pages/curtain-calculator",
+            "cover_article_4": "shopify://shop_images/Resource-Curtain-Calculator-Desktop.png",
             "article_5": "",
             "article_6": "",
             "article_7": "",
@@ -351,7 +352,7 @@
           "type": "faq_item",
           "settings": {
             "heading": "What PILLOW SIZES DO YOU OFFER?",
-            "content": "<p>We offer Square (18\", 20\", 22\"), Euro (26\" x 26\"), Bolster (8\" x 24\"), Petite Lumbar (12\" x 21\"), Midi Lumbar (16\" x 24\") and XL Lumbar (19\" x 47\").<br/><br/>Please see our <a href=\"/blogs/pep-talk/pillow-faqs\" title=\"Pillow FAQs\">Size Guide</a> to determine your perfect size.</p>",
+            "content": "<p>We offer Square (18\", 20\", 22\"), Euro (26\" x 26\"), Bolster (8\" x 24\"), Petite Lumbar (12\" x 21\"), Midi Lumbar (16\" x 24\") and XL Lumbar (19\" x 47\").<br/><br/>Please see our <a href=\"/blogs/the-thread/pillow-size-guide\" title=\"Throw Pillow Size Guide\">Size Guide</a> to determine your perfect size.</p>",
             "action_text": "MORE PILLOW FAQS",
             "action_link": "shopify://blogs/pep-talk/pillow-faqs"
           }

@@ -45,31 +45,45 @@
           <div class="headrail-depth-modal-content-wrapper">
             <div class="headrail-content-wrapper">
               {%- comment -%} ---------- DESKTOP TABLE ---------- {%- endcomment -%}
-              <table class="headrail-table headrail-table--desktop">
+              <table class="headrail-table">
                 <thead>
                   <tr>
                     <th scope="col">{{ 'products.product.shade_headrail_ww.table.header_shade_weight' | t }}</th>
-                    <th scope="col">{{ 'products.product.shade_headrail_ww.table.header_max_size' | t }}</th>
+                    <th scope="col">
+                      <span class="headrail-table--desktop">{{ 'products.product.shade_headrail_ww.table.header_width' | t }}</span>
+                      <span class="headrail-table--mobile">{{ 'products.product.shade_headrail_ww.table.header_width_mobile' | t }}</span>
+                    </th>
+                    <th scope="col">
+                      <span class="headrail-table--desktop">{{ 'products.product.shade_headrail_ww.table.header_length' | t }}</span>
+                      <span class="headrail-table--mobile">{{ 'products.product.shade_headrail_ww.table.header_length_mobile' | t }}</span>
+                    </th>
+                    <th scope="col">{{ 'products.product.shade_headrail_ww.table.header_sqft' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>{{ 'products.product.shade_headrail_ww.table.light' | t }}</td>
-                    <td>{{ 'products.product.shade_headrail_ww.table.light_value_html' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.light_width_value' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.light_length_value' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.light_sqft_value' | t }}</td>
                   </tr>
                   <tr>
                     <td>{{ 'products.product.shade_headrail_ww.table.medium' | t }}</td>
-                    <td>{{ 'products.product.shade_headrail_ww.table.medium_value_html' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.medium_width_value' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.medium_length_value' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.medium_sqft_value' | t }}</td>
                   </tr>
                   <tr>
                     <td>{{ 'products.product.shade_headrail_ww.table.heavy' | t }}</td>
-                    <td>{{ 'products.product.shade_headrail_ww.table.heavy_value_html' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.heavy_width_value' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.heavy_length_value' | t }}</td>
+                    <td>{{ 'products.product.shade_headrail_ww.table.heavy_sqft_value' | t }}</td>
                   </tr>
                 </tbody>
               </table>
 
               {%- comment -%} ---------- MOBILE TABLES ---------- {%- endcomment -%}
-              <table class="headrail-table headrail-table--mobile">
+              {% comment %} <table class="headrail-table headrail-table--mobile">
                 <thead>
                   <tr>
                     <th scope="col">{{ 'products.product.shade_headrail_ww.table.header_shade_weight' | t }}</th>
@@ -105,7 +119,7 @@
                     <td>{{ 'products.product.shade_headrail_ww.table.heavy_value_html' | t }}</td>
                   </tr>
                 </tbody>
-              </table>
+              </table> {% endcomment %}
 
               {%- comment -%} ---------- IMAGE + NOTE ---------- {%- endcomment -%}
               <div class="content-below">
@@ -123,6 +137,15 @@
                   width="400"
                   height="400"
                   loading="lazy"
+                  class="headrail-table--desktop"
+                >
+                <img
+                  src="{{ 'woven-wood-mobile.png' | asset_img_url: 'large' }}"
+                  alt="{{ 'products.product.shade_headrail_ww.image_alt' | t }}"
+                  width="400"
+                  height="400"
+                  loading="lazy"
+                  class="headrail-table--mobile"
                 >
               </div>
             </div>

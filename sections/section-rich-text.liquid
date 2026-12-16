@@ -55,6 +55,7 @@
               style="--heading-size: {{ block.settings.heading_size | append: 'px' }}; 
               --heading-size-mobile: {{ block.settings.heading_size_mobile | append: 'px' }};
               --spacing-bottom: {{ block.settings.spacing_between | append: 'px' }};
+              --heading-width: {{ block.settings.heading_width }};
               --spacing-bottom-mobile: {{ block.settings.spacing_between_mobile | append: 'px' }}"
             >
               {{ block.settings.heading }}
@@ -285,6 +286,12 @@
           "max": 60,
           "min": 12,
           "default": 24
+        },
+        {
+          "type": "text",
+          "id": "heading_width",
+          "label": "Heading width",
+          "info": "Unit: px, %, ... Ex: 200px, 50%"
         },
         {
           "type": "range",

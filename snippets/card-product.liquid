@@ -268,7 +268,9 @@
                 endif
               endif
             -%}
-            {%- if collection.metafields.custom.show_product_type_in_title == true -%}
+            {% assign show_product_type_in_title = false %}
+            {%- if collection.metafields.custom.show_product_type_in_title == true or show_type_in_title == true -%}
+              {% assign show_product_type_in_title = true %}
               {%- assign show_type = false -%}
             {%- endif -%}
             <h2
@@ -283,7 +285,7 @@
                 class="full-unstyled-link"
                 aria-labelledby="CardLink-{{ section_id }}-{{ card_product.id }} Badge-{{ section_id }}-{{ card_product.id }}"
               >
-                {{ card_product.title | escape }}{%- if collection.metafields.custom.show_product_type_in_title == true -%}{{ card_product.metafields.pepper.type.value | prepend: ' ' }}{%- endif -%}
+                {{ card_product.title | escape }}{% if show_product_type_in_title %}{{ card_product.metafields.pepper.type.value | prepend: ' ' }}{% endif %}
               </a>
             </h2>
             <div class="card-information">
@@ -467,12 +469,15 @@
               {%- if has_fabric_groups -%}
                 {%- if current_fabric_type != blank -%}
                   <fabric-card-option class="fabric-option-wrapper" data-product-id="{{ card_product.id }}">
+                    <ul class="fabric-option-list list-unstyled" role="list" aria-label="{{ 'sections.collection_template.color_options_label' | t: product: card_product.title | escape }}">
                     {% if card_product.metafields.custom.option_image %}
-                     <a href="{{ card_product.url }}" class="image-option current" title="{{ card_product.title }}">
+                     <li>
+                       <button type="button" class="image-option current" data-url="{{ card_product.url }}" aria-current="true" title="{{ card_product.title }}">
                         <span class="image-block">
                           <img src="{{ card_product.metafields.custom.option_image | image_url: width: '100' }}" width="45" height="45" loading="lazy" alt="{{ card_product.title }}">
                         </span>
-                      </a>
+                      </button>
+                     </li>
                     {%- endif -%}
                     {%- assign current_group_count = 0 -%}
                     {%- assign has_more = false -%}
@@ -487,11 +492,13 @@
                             {%- assign seen_in_current = seen_in_current | append: op_id_str -%}
                             {%- assign current_group_count = current_group_count | plus: 1 -%}
                             {% if current_group_count <= 3 %}
-                              <a class="image-option" href="{{ otherProduct.url }}">
+                              <li>
+                                <button type="button" class="image-option" data-url="{{ otherProduct.url }}">
                                 <span class="image-block">
                                   <img src="{{ otherProduct.metafields.custom.option_image | image_url: width: '100' }}" width="45" height="45" loading="lazy" alt="{{ otherProduct.title }}">
                                 </span>
-                              </a>
+                              </button>
+                              </li>
                             {% else %}
                               {%- assign has_more = true -%}
                               {%- break -%}
@@ -513,11 +520,13 @@
                                 {%- assign seen_in_current = seen_in_current | append: op_id_str -%}
                                 {%- assign current_group_count = current_group_count | plus: 1 -%}
                                 {%- if current_group_count <= 3 -%}
-                                  <a class="image-option" href="{{ otherProduct.url }}">
+                                  <li>
+                                    <button type="button" class="image-option" data-url="{{ otherProduct.url }}">
                                     <span class="image-block">
                                       <img src="{{ otherProduct.metafields.custom.option_image | image_url: width: '100' }}" width="45" height="45" loading="lazy" alt="{{ otherProduct.title }}">
                                     </span>
-                                  </a>
+                                  </button>
+                                  </li>
                                 {%- else -%}
                                   {%- assign has_more = true -%}
                                   {%- break -%}
@@ -530,8 +539,9 @@
                     {%- endunless -%}
 
                     {% if has_more %}
-                      <a href="{{ card_product.url }}" title="more" class="show-more">{{ 'sections.collection_template.show_more' | t }}</a>
+                      <li><a href="{{ card_product.url }}" class="show-more" aria-label="{{ 'sections.collection_template.show_more_label' | t: product: card_product.title | escape }}">{{ 'sections.collection_template.show_more' | t }}</a></li>
                     {% endif  %}
+                  </ul>
                   </fabric-card-option>
                 {%- endif -%}
               {%- endif -%}

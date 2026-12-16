@@ -345,6 +345,51 @@
     ]
   },
   {
+    "name": "Trade promo override",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Temporarily replaces or hides the trade discount line on product pages for logged-in trade customers (e.g. BFCM sitewide sale, when trade discounts are set to 0%). Turns itself on and off by date."
+      },
+      {
+        "type": "checkbox",
+        "id": "trade_promo_enabled",
+        "label": "Enable trade promo override",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "trade_promo_mode",
+        "label": "During the promo",
+        "options": [
+          { "value": "replace", "label": "Replace trade message with custom text" },
+          { "value": "hide", "label": "Hide trade message" }
+        ],
+        "default": "replace"
+      },
+      {
+        "type": "text",
+        "id": "trade_promo_message",
+        "label": "Replacement message",
+        "default": "Black Friday pricing applied at checkout"
+      },
+      {
+        "type": "text",
+        "id": "trade_promo_start",
+        "label": "Start (YYYY-MM-DD HH:MM ±hhmm)",
+        "info": "Include the UTC offset. Eastern: -0500 (EST, after Nov 1) or -0400 (EDT).",
+        "default": "2026-11-09 00:00 -0500"
+      },
+      {
+        "type": "text",
+        "id": "trade_promo_end",
+        "label": "End, exclusive (YYYY-MM-DD HH:MM ±hhmm)",
+        "info": "Default ends at 12AM ET on Nov 19, i.e. the end of Nov 18.",
+        "default": "2026-11-19 00:00 -0500"
+      }
+    ]
+  },
+  {
     "name": "Custom checkout",
     "settings": [
       {
@@ -418,6 +463,26 @@
     "settings": [
       {
         "type": "header",
+        "content": "Header search"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_type_in_title_search_header",
+        "label": "Show product type in title",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Search page"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_type_in_title_search_page",
+        "label": "Show product type in title",
+        "default": true
+      },
+      {
+        "type": "header",
         "content": "Empty search"
       },
       {
@@ -450,6 +515,70 @@
         "id": "search_black_list_page",
         "label": "Black list pages",
         "info": "Input text, separated by commas"
+      }
+    ]
+    },
+  {
+    "name": "Wallpaper pricing tiers",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Content of the tier popup on wallpaper PDPs (hover \"tier\" next to the price). Enter one item per line. Leave a tier's items empty to hide that tier."
+      },
+      {
+        "type": "text",
+        "id": "wallpaper_tier_1_title",
+        "label": "Tier 1 title",
+        "default": "Core Tier"
+      },
+      {
+        "type": "textarea",
+        "id": "wallpaper_tier_1_items",
+        "label": "Tier 1 items",
+        "info": "One item per line",
+        "default": "Clay Coated"
+      },
+      {
+        "type": "text",
+        "id": "wallpaper_tier_2_title",
+        "label": "Tier 2 title",
+        "default": "Signature Tier"
+      },
+      {
+        "type": "textarea",
+        "id": "wallpaper_tier_2_items",
+        "label": "Tier 2 items",
+        "info": "One item per line",
+        "default": "Removable\nSolid Sisal Grasscloths"
+      },
+      {
+        "type": "text",
+        "id": "wallpaper_tier_3_title",
+        "label": "Tier 3 title",
+        "default": "Premium Tier"
+      },
+      {
+        "type": "textarea",
+        "id": "wallpaper_tier_3_items",
+        "label": "Tier 3 items",
+        "info": "One item per line",
+        "default": "Performance\nPrinted Grasscloths\nSolid Jute & Raffia Grasscloths"
+      }
+    ]
+  },
+  {
+    "name": "Embroidery preview",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Selects the product image used for the personalization preview and the cart image on pouch products. Add the tag below to the alt text of the image you want to use. If no image is tagged, the featured image is used."
+      },
+      {
+        "type": "text",
+        "id": "embroidery_preview_alt_tag",
+        "label": "Preview image alt text tag",
+        "info": "Not case-sensitive. The image's alt text only needs to contain this text, e.g. \"Louisa Camel pouch front monogram-preview\".",
+        "default": "monogram-preview"
       }
     ]
   }

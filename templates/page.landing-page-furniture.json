@@ -301,10 +301,10 @@
       "settings": {
         "background_color": "",
         "heading": "Beds",
-        "subheading": "Customize your fabric, wood finish, base, legs, details, and trim",
+        "subheading": "Customize your fabric, wood finish, base, and trim",
         "button_text": "SHOP ALL",
         "button_url": "shopify://collections/custom-furniture-beds",
-        "show_border_bottom": true,
+        "show_border_bottom": false,
         "layout": "slider",
         "columns_mobile": "2"
       }
@@ -387,12 +387,12 @@
       ],
       "name": "Shop by categories",
       "settings": {
-        "background_color": "#ffffff",
+        "background_color": "#f3f1ed",
         "heading": "Headboards",
-        "subheading": "Customize your fabric, detail, and trim",
+        "subheading": "Customize your fabric, and trim",
         "button_text": "SHOP ALL",
         "button_url": "shopify://collections/custom-furniture-headboards",
-        "show_border_bottom": true,
+        "show_border_bottom": false,
         "layout": "slider",
         "columns_mobile": "2"
       }
@@ -547,7 +547,7 @@
       "settings": {
         "background_color": "#ffffff",
         "heading": "Chairs",
-        "subheading": "Customize your fabric, wood finish, leg, and trim",
+        "subheading": "Customize your fabric, wood finish, and trim",
         "button_text": "SHOP ALL",
         "button_url": "shopify://collections/custom-furniture-chairs",
         "show_border_bottom": false,
@@ -599,7 +599,7 @@
           "settings": {
             "feature_image": "shopify://shop_images/landingpage-furniture-sofa-maron.png",
             "title": "Maron",
-            "subtitle": "Available in 85\" and 95\", also as a sleeper",
+            "subtitle": "Available in 85\", 95\" and sleeper",
             "collection_url": "shopify://collections/custom-sofas-maron"
           }
         },
@@ -617,7 +617,7 @@
           "settings": {
             "feature_image": "shopify://shop_images/landingpage-furniture-sofa-holden.png",
             "title": "Holden",
-            "subtitle": "Available in 75”, 88”, 100”, also as a sleeper",
+            "subtitle": "Available in 75”, 88”, 100” and sleeper",
             "collection_url": "shopify://collections/custom-sofas-holden"
           }
         },
@@ -645,7 +645,7 @@
       "settings": {
         "background_color": "#f3f1ec",
         "heading": "Sofas",
-        "subheading": "Customize your fabric, wood finish, leg, and trim",
+        "subheading": "Customize your fabric, wood finish, and trim",
         "button_text": "SHOP ALL",
         "button_url": "shopify://collections/custom-furniture-sofas",
         "show_border_bottom": false,
@@ -808,13 +808,58 @@
     "section_shop_by_categories_ntXC6D": {
       "type": "section-shop-by-categories",
       "blocks": {
-        "collection_TpFP8e": {
+        "collection_bihGdc": {
           "type": "collection",
           "settings": {
-            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-colette.png",
-            "title": "Colette",
-            "subtitle": "Available in 3 wood finishes",
-            "collection_url": "shopify://collections/custom-ottomans-colette"
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-george-circle.png",
+            "title": "George Circle",
+            "subtitle": "Available in 36\" and 44\"",
+            "collection_url": "shopify://collections/custom-ottomans-george"
+          }
+        },
+        "collection_zCQ9t8": {
+          "type": "collection",
+          "settings": {
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-george-flat.png",
+            "title": "George Square",
+            "subtitle": "Available in 44\"",
+            "collection_url": "shopify://collections/custom-ottomans-george"
+          }
+        },
+        "collection_KAYMrj": {
+          "type": "collection",
+          "settings": {
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-george-rectangle.png",
+            "title": "George Rectangle",
+            "subtitle": "Available in 18\" x 52\" and 30\" x 52\"",
+            "collection_url": "shopify://collections/custom-ottomans-george"
+          }
+        },
+        "collection_7qyiWF": {
+          "type": "collection",
+          "settings": {
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-monroe-circle.png",
+            "title": "Monroe Circle",
+            "subtitle": "Available in 20\", also in square",
+            "collection_url": "shopify://collections/custom-ottomans-monroe"
+          }
+        },
+        "collection_Gec8dk": {
+          "type": "collection",
+          "settings": {
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-monroe-square.png",
+            "title": "Monroe Square",
+            "subtitle": "Available in 20\", also in circle",
+            "collection_url": "shopify://collections/custom-ottomans-monroe"
+          }
+        },
+        "collection_9t4jMz": {
+          "type": "collection",
+          "settings": {
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-marlow-skirt.png",
+            "title": "Marlow with Skirt",
+            "subtitle": "Also available with legs",
+            "collection_url": "shopify://collections/custom-ottomans-marlow"
           }
         },
         "collection_aYTJPc": {
@@ -826,20 +871,25 @@
             "collection_url": "shopify://collections/custom-ottomans-marlow"
           }
         },
-        "collection_9t4jMz": {
+        "collection_TpFP8e": {
           "type": "collection",
           "settings": {
-            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-marlow-skirt.png",
-            "title": "Marlow with Skirt",
-            "subtitle": "Also available with legs",
-            "collection_url": "shopify://collections/custom-ottomans-marlow"
+            "feature_image": "shopify://shop_images/landingpage-furniture-ottoman-colette.png",
+            "title": "Colette",
+            "subtitle": "Available in 4 wood finishes",
+            "collection_url": "shopify://collections/custom-ottomans-colette"
           }
         }
       },
       "block_order": [
-        "collection_TpFP8e",
+        "collection_bihGdc",
+        "collection_zCQ9t8",
+        "collection_KAYMrj",
+        "collection_7qyiWF",
+        "collection_Gec8dk",
+        "collection_9t4jMz",
         "collection_aYTJPc",
-        "collection_9t4jMz"
+        "collection_TpFP8e"
       ],
       "name": "Shop by categories",
       "settings": {

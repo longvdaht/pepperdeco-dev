@@ -1,0 +1,70 @@
+{% assign seo_metaobject = collection.metafields.seo.data.value %}
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": {{ url | json }},
+    "name": {{ collection.title | json }},
+    "description": {{ collection.description | strip_html | strip_newlines | strip | json }},
+    {% if seo_metaobject != blank and seo_metaobject.keywords.value != blank %}
+        "keywords": {{ seo_metaobject.keywords.value | join: ", " | json }},
+    {% endif %}
+    "mainEntityOfPage": {{ url | json }},
+    "publisher": {
+        "@id": "https://pepper-home.com/#organization"
+    }
+    {% if seo_metaobject != blank and seo_metaobject.about.value != blank %}
+        ,"about": [
+        {% for item in seo_metaobject.about.value %}
+            {
+                "@type": "Thing",
+                "name": {{ item.title | json }},
+                "description": {{ item.body | strip_html | json }}
+            }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+        ]
+    {% endif %}
+}
+</script>
+
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "itemListElement": [
+    {% for curr_prod in collection.products %}
+        {
+            "@type": "ListItem",
+            "position": {{ forloop.index | json }},
+            "item": {
+                "@type": "Product",
+                "name": {{ curr_prod.title | append: ' ' | append: curr_prod.metafields.pepper.type.value | json }},
+                "image": [
+                    {%- for image in curr_prod.images -%}
+                        {{ image | image_url: width: 1080 | prepend: "https:" | json }}{% unless forloop.last %},{% endunless %}
+                    {%- endfor -%}
+                ],
+                "offers": [
+                {% for curr_variant in curr_prod.variants %}
+                    {
+                        "@type": "Offer",
+                        "price" : {{ curr_variant.price | divided_by: 100.00 | json }},
+                        "priceCurrency": {{ cart.currency.iso_code | json }},
+                        {%- if curr_variant.available -%}
+                            "availability": "https://schema.org/InStock",
+                        {%- else -%}
+                            "availability": "https://schema.org/OutOfStock",
+                        {%- endif -%}
+                        "url" : {{ shop.url | append: curr_variant.url | json }}
+                    }{% unless forloop.last %},{% endunless %}
+                {% endfor %}
+                ],
+                "url": {{ shop.url | append: curr_prod.url | json }}
+            }
+        }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+    ]
+}
+</script>

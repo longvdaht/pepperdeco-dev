@@ -1,0 +1,83 @@
+{%- liquid
+  assign heading = 'products.product.length_ww.table.shade_size' | t
+-%}
+<details-modal id="lengthModal" class="product__modal length-modal headrail-ww-depth-modal headrail-depth-modal" {{ block.shopify_attributes }}>
+  <details>
+  <summary
+    class="modal__toggle"
+    aria-haspopup="dialog"
+    aria-label="{{ heading | strip_html }}"
+  >
+    <span class="option-link">?</span>
+  </summary>
+  <div
+      class="product-modal modal__content"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ heading | strip_html }}"
+  >
+      <div class="modal-overlay"></div>
+      <div class="product-modal__content" tabindex="-1">
+      <div id="length-modal-content" class="headrail-depth-modal-content headrail-depth-ww-modal-content">
+        <div class="product-modal__content--heading">{{ heading }}</div>
+        <div class="headrail-depth-modal-content-wrapper">
+          <div class="headrail-content-wrapper">
+            <table class="headrail-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'products.product.shade_headrail_ww.table.header_shade_weight' | t }}</th>
+                  <th scope="col">
+                    <span class="headrail-table--desktop">{{ 'products.product.shade_headrail_ww.table.header_width' | t }}</span>
+                    <span class="headrail-table--mobile">{{ 'products.product.shade_headrail_ww.table.header_width_mobile' | t }}</span>
+                  </th>
+                  <th scope="col">
+                    <span class="headrail-table--desktop">{{ 'products.product.shade_headrail_ww.table.header_length' | t }}</span>
+                    <span class="headrail-table--mobile">{{ 'products.product.shade_headrail_ww.table.header_length_mobile' | t }}</span>
+                  </th>
+                  <th scope="col">{{ 'products.product.shade_headrail_ww.table.header_sqft' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{{ 'products.product.shade_headrail_ww.table.light' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.light_width_value' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.light_length_value' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.light_sqft_value' | t }}</td>
+                </tr>
+                <tr>
+                  <td>{{ 'products.product.shade_headrail_ww.table.medium' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.medium_width_value' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.medium_length_value' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.medium_sqft_value' | t }}</td>
+                </tr>
+                <tr>
+                  <td>{{ 'products.product.shade_headrail_ww.table.heavy' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.heavy_width_value' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.heavy_length_value' | t }}</td>
+                  <td>{{ 'products.product.length_ww.table.heavy_sqft_value' | t }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="content-below">
+              <div class="content-note">
+                <span class="note">
+                  {{ 'products.product.length_ww.note_html.note' | t }}
+                </span>
+                <p>{{ 'products.product.length_ww.note_html.length_note' | t }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button
+            type="button"
+            class="modal__close-button link button-unstyled focus-inset"
+            aria-label="{{ 'accessibility.close' | t }}"
+        >
+            {%- render 'icon-close' -%}
+        </button>
+      </div>
+    </div>
+  </div>
+  </details>
+</details-modal>

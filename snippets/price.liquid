@@ -7,6 +7,7 @@
   - show_percentage: {Boolean} Renders percentage off from two prices (optional)
   - show_badges: {Boolean} Renders 'Sale' and 'Sold Out' tags if the product matches the condition (optional)
   - price_class: {String} Adds a price class to the price element (optional)
+  - show_retail: {Boolean} B2B customers see the regular (non-trade) price by default; pass false to show the catalog price (optional)
 
   Usage:
   {% render 'price', product: product %}
@@ -27,7 +28,19 @@
   assign compare_at_price = target.compare_at_price
   assign price = target.price | default: 1999
   assign available = target.available | default: false
- 
+
+  # B2B catalog prices are already trade-discounted; divide back so trade members see the regular price
+  # everywhere (PDP, PLP, search, grids). Pass show_retail: false to show the catalog price instead.
+  if show_retail != false and customer and customer.b2b?
+    capture retail_multiplier
+      render 'b2b-retail-multiplier', product: first_product
+    endcapture
+    assign retail_multiplier = retail_multiplier | strip | times: 1.0
+    if retail_multiplier > 0 and retail_multiplier < 1
+      assign price = price | times: 1.0 | divided_by: retail_multiplier | round
+    endif
+  endif
+
   assign price_rounded = price | divided_by: 100.0 | ceil | times: 100
   assign money_price = price_rounded | money_without_trailing_zeros
   
@@ -62,7 +75,7 @@
     {%- endcomment -%}
     <div class="price__regular">
       <dt>
-        <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.regular_price' | t }}</span>
+        <span class="visually-hidden visually-hidden--inline visually-hidden--sr">{{ 'products.product.price.regular_price' | t }}</span>
       </dt>
       <dd
         {% if show_badges == false %}
@@ -76,7 +89,7 @@
     </div>
     <div class="price__sale">
       <dt class="price__compare">
-        <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.regular_price' | t }}</span>
+        <span class="visually-hidden visually-hidden--inline visually-hidden--sr">{{ 'products.product.price.regular_price' | t }}</span>
       </dt>
       <dd class="price__compare">
         <s class="price-item price-item--regular">
@@ -88,7 +101,7 @@
         </s>
       </dd>
       <dt>
-        <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.sale_price' | t }}</span>
+        <span class="visually-hidden visually-hidden--inline visually-hidden--sr">{{ 'products.product.price.sale_price' | t }}</span>
       </dt>
       <dd
         {% if show_badges == false %}
@@ -101,7 +114,7 @@
       </dd>
     </div>
     <small class="unit-price caption{% if first_product.selected_or_first_available_variant.unit_price_measurement == nil %} hidden{% endif %}">
-      <dt class="visually-hidden">{{ 'products.product.price.unit_price' | t }}</dt>
+      <dt class="visually-hidden visually-hidden--sr">{{ 'products.product.price.unit_price' | t }}</dt>
       <dd
         {% if show_badges == false %}
           class="price__last"
@@ -109,7 +122,7 @@
       >
         <span>{{- first_product.selected_or_first_available_variant.unit_price | money -}}</span>
         <span aria-hidden="true">/</span>
-        <span class="visually-hidden">&nbsp;{{ 'accessibility.unit_price_separator' | t }}&nbsp;</span>
+        <span class="visually-hidden visually-hidden--sr">&nbsp;{{ 'accessibility.unit_price_separator' | t }}&nbsp;</span>
         <span>
           {%- if first_product.selected_or_first_available_variant.unit_price_measurement.reference_value != 1 -%}
             {{- first_product.selected_or_first_available_variant.unit_price_measurement.reference_value -}}

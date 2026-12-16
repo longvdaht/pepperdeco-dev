@@ -22,6 +22,247 @@ toggleClassBasedOnWidth();
 
 window.addEventListener('resize', toggleClassBasedOnWidth);
 
+// Picks the pre-order ETA message from the product-level and trim-level metaobjects
+// exposed by snippets/pre-order-eta-data.liquid. Expired entries are ignored; when both
+// apply, the later date wins (trim-level wins a tie). Keep in sync with snippets/pre-order-eta.liquid.
+function resolvePreOrderEta(trimValues = []) {
+  const data = window.preOrderEta;
+  if (!data) return null;
+
+  // Products with trim options only show the message once a trim is chosen
+  const trimInputs = Array.from(document.querySelectorAll('input[name="properties[Trim]"]'));
+  if (trimInputs.length && !trimInputs.some((input) => input.checked)) return null;
+
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const isActive = (entry) => entry && entry.text && (!entry.date || entry.date >= today);
+
+  const selectedTrims = trimValues
+    .filter((value) => typeof value === 'string' && value)
+    .map((value) => value.trim().toLowerCase());
+
+  // Trim-level entries are shop-wide; any entry listing the selected trim applies, latest date first
+  let best = null;
+  (Array.isArray(data.trims) ? data.trims : []).forEach((entry) => {
+    if (!isActive(entry) || !Array.isArray(entry.trims)) return;
+    if (!entry.trims.some((trim) => selectedTrims.includes(trim.trim().toLowerCase()))) return;
+    if (!best || (entry.date || '') > (best.date || '')) best = entry;
+  });
+  const trimEntry = best;
+  if (isActive(data.product) && (!best || (data.product.date || '') > (best.date || ''))) {
+    best = data.product;
+  }
+
+  if (!best) return null;
+
+  // Show the entry's date as M/D: in place of "[date]", otherwise appended as ", ETA M/D"
+  // unless the text already contains it
+  const isTrimLevel = best === trimEntry;
+  const trims = isTrimLevel ? best.trims : null;
+  if (!best.date) return { message: best.text, isTrimLevel, trims };
+  const [, month, day] = best.date.split('-');
+  const dateLabel = `${parseInt(month, 10)}/${parseInt(day, 10)}`;
+  const text = best.text.trim();
+  // Always "<text>, ETA M/D"; a trailing "ETA" typed into the text is dropped so it isn't repeated
+  let message = `${text.replace(/[,\s]+eta$/i, '')}, ETA ${dateLabel}`;
+  if (/\[date\]/i.test(text)) message = text.replace(/\[date\]/gi, dateLabel);
+  else if (text.includes(dateLabel)) message = text;
+  return { message, isTrimLevel, trims, dateLabel };
+}
+
+function getPreOrderEta(trimValues = []) {
+  return resolvePreOrderEta(trimValues)?.message || null;
+}
+
+// Reads the selected trim from the form rather than the URL: each template writes it to a
+// different query param (trimStyle on pillows/curtains, welt on furniture)
+function getSelectedTrimValues() {
+  return [
+    document.querySelector('input[name="properties[Trim]"]:checked')?.value,
+    document.querySelector('input[name="properties[Trim Style]"]:checked')?.value,
+    new URLSearchParams(window.location.search).get('trimStyle'),
+  ];
+}
+
+// Visible copy of the ship message, since checkout hides "_" properties. Skipped in the cart
+// page and order confirmation email, which already render their own ship message
+const SHIP_ESTIMATE_PROPERTY = 'Estimated Shipping';
+// Earlier label, still on carts from testing; removed by syncShipEstimateProperties
+const LEGACY_SHIP_ESTIMATE_PROPERTY = 'Estimated Ship';
+const PRE_ORDER_DATE_PROPERTY = '_pre_order_eta_date';
+
+// Adds the resolved pre-order ETA as hidden line item properties so it is kept on the order,
+// plus the visible ship message (pre-order, otherwise Estimated Ship Time) for checkout
+function appendPreOrderEtaProperties(formData) {
+  const selectedTrims = [formData.get('properties[Trim]'), formData.get('properties[Trim Style]')];
+  const eta = resolvePreOrderEta(selectedTrims);
+
+  const data = window.preOrderEta || {};
+  let fallbackShipText = data.shipTime;
+  if (formData.get('properties[_Embroidery]') === 'true') fallbackShipText = data.embroideryShipTime;
+  else if (formData.get('properties[_color_matching]') && data.colorMatchShipTime) fallbackShipText = data.colorMatchShipTime;
+  else if (formData.get('properties[Rush Processing]') && data.rushShipTime) fallbackShipText = data.rushShipTime;
+  const shipText = eta?.message || fallbackShipText;
+  if (shipText) formData.set(`properties[${SHIP_ESTIMATE_PROPERTY}]`, shipText);
+
+  if (!eta) return;
+
+  formData.set('properties[_pre_order_eta_message]', eta.message);
+  // The order confirmation email shows "Pre-order, ETA M/D" from this date
+  if (eta.dateLabel) formData.set(`properties[${PRE_ORDER_DATE_PROPERTY}]`, eta.dateLabel);
+  // The trim list only describes the trim-level entry, so skip it when product-level wins
+  if (eta.isTrimLevel && Array.isArray(eta.trims) && eta.trims.length) {
+    formData.set('properties[_pre_order_eta_trims]', eta.trims.map((trim) => trim.trim()).join(','));
+  }
+}
+
+// Brings every cart line's "Estimated Shipping" property in line with the ship message the cart shows
+// (data-ship-estimate in sections/main-cart-items.liquid). Covers items added before the property
+// existed, from quick add / bundles / collections, and messages that changed since add to cart
+async function syncShipEstimateProperties() {
+  const estimates = document.querySelectorAll('.cart-ship-estimate[data-line-key]');
+  if (!estimates.length) return;
+
+  const cart = await fetch('/cart.js', { headers: { Accept: 'application/json' } }).then((response) => response.json());
+  // Changing properties changes a line's key, which would unlink items attached via _parent_key
+  const parentKeys = new Set(cart.items.map((item) => item.properties?._parent_key).filter(Boolean));
+
+  for (const estimate of estimates) {
+    const key = estimate.dataset.lineKey;
+    const text = (estimate.dataset.shipEstimate || '').trim();
+    const item = cart.items.find((cartItem) => cartItem.key === key);
+    if (!item || parentKeys.has(key)) continue;
+
+    const preOrderDate = (estimate.dataset.preOrderDate || '').trim();
+    const properties = { ...(item.properties || {}) };
+    if (
+      (properties[SHIP_ESTIMATE_PROPERTY] || '') === text &&
+      (properties[PRE_ORDER_DATE_PROPERTY] || '') === preOrderDate &&
+      !(LEGACY_SHIP_ESTIMATE_PROPERTY in properties)
+    ) {
+      continue;
+    }
+    delete properties[LEGACY_SHIP_ESTIMATE_PROPERTY];
+    if (text) properties[SHIP_ESTIMATE_PROPERTY] = text;
+    else delete properties[SHIP_ESTIMATE_PROPERTY];
+    if (preOrderDate) properties[PRE_ORDER_DATE_PROPERTY] = preOrderDate;
+    else delete properties[PRE_ORDER_DATE_PROPERTY];
+
+    await fetch(`${routes.cart_change_url}.js`, {
+      ...fetchConfig(),
+      body: JSON.stringify({ id: key, quantity: item.quantity, properties }),
+    });
+  }
+}
+
+// Sync before leaving for checkout from the cart page or drawer; never block checkout on failure
+document.addEventListener(
+  'click',
+  async (event) => {
+    const button = event.target.closest('button[name="checkout"]');
+    if (!button || button.dataset.shipEstimateSynced === 'true') return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    button.setAttribute('aria-disabled', true);
+    try {
+      await syncShipEstimateProperties();
+    } catch (error) {
+      console.error(error);
+    }
+    button.dataset.shipEstimateSynced = 'true';
+    const form = button.form;
+    if (form?.requestSubmit) form.requestSubmit(button);
+    else window.location.href = '/checkout';
+  },
+  true
+);
+
+// Embroidery previews (_customized_image) are captured on a large canvas, and the empty space
+// around the product varies by size (e.g. a 20" square fills ~40% of it). Zooms the cart thumbnail
+// so the product fills it. Called from the img's onload in sections/main-cart-items.liquid
+window.fitCartPreviewImage = (img) => {
+  if (img.dataset.fitted || !img.naturalWidth) return;
+  img.dataset.fitted = 'true';
+  try {
+    const width = 100;
+    const height = Math.round((width * img.naturalHeight) / img.naturalWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(img, 0, 0, width, height);
+    const { data } = context.getImageData(0, 0, width, height);
+
+    // Bounding box of pixels that are neither transparent nor near-white
+    let x0 = width;
+    let y0 = height;
+    let x1 = -1;
+    let y1 = -1;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        if (data[i + 3] > 10 && Math.min(data[i], data[i + 1], data[i + 2]) < 245) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+      }
+    }
+    if (x1 < 0) return;
+
+    // Where the image sits inside its square box with object-fit: contain (previews aren't always
+    // square, e.g. 320x698), as fractions of the box
+    const ratio = width / height;
+    const shownWidth = ratio < 1 ? ratio : 1;
+    const shownHeight = ratio < 1 ? 1 : 1 / ratio;
+    const left = (1 - shownWidth) / 2;
+    const top = (1 - shownHeight) / 2;
+
+    // Content box and centre within the square box
+    const contentWidth = ((x1 - x0 + 1) / width) * shownWidth;
+    const contentHeight = ((y1 - y0 + 1) / height) * shownHeight;
+    const centreX = left + ((x0 + x1 + 1) / 2 / width) * shownWidth;
+    const centreY = top + ((y0 + y1 + 1) / 2 / height) * shownHeight;
+
+    // Match the regular pillow thumbnails, where the pillow fills ~65% of the frame; never zoom out
+    const scale = 0.65 / Math.max(contentWidth, contentHeight);
+    if (scale <= 1.05) return;
+    const shiftX = (0.5 - centreX) * 100;
+    const shiftY = (0.5 - centreY) * 100;
+    img.style.transform = `scale(${scale.toFixed(3)}) translate(${shiftX.toFixed(2)}%, ${shiftY.toFixed(2)}%)`;
+  } catch (error) {
+    // Canvas blocked (e.g. no CORS): keep the image as is
+  }
+};
+
+// Previews that finished loading before this script ran
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.cart-customized__image').forEach((img) => {
+    if (img.complete) window.fitCartPreviewImage(img);
+  });
+});
+
+// ATC button content for a pre-order. Keeps #price_buy like products.product.add_to_cart_html,
+// since other scripts read the price from it (e.g. the embroidery modal in embroidery-options.js)
+function preOrderButtonHtml(price, buyButtonText) {
+  return `<span id="price_buy">${price}</span>&nbsp;|&nbsp;${buyButtonText}`;
+}
+
+// The ATC button is rendered without the pre-order text, so apply it once on load. Goes by the
+// button rather than the variant picker, which single-variant products don't render
+document.addEventListener('DOMContentLoaded', () => {
+  const buyButtonText = getPreOrderEta(getSelectedTrimValues());
+  if (!buyButtonText) return;
+
+  document.querySelectorAll('button[name="add"]').forEach((addButton) => {
+    const price = addButton.querySelector('#price_buy');
+    if (!price || addButton.disabled) return;
+    addButton.innerHTML = preOrderButtonHtml(price.textContent.trim(), buyButtonText);
+  });
+});
+
 const AddClickOptions = () => {
   const details = document.querySelectorAll('#FacetsWrapperMobile [id^="Details-"]');
 
@@ -140,6 +381,23 @@ document.addEventListener("DOMContentLoaded", function () {
   if (collectionSwatchesTemplate) {
     document.body.classList.add('template-collection-product-bar');
   }
+
+  function initExclusive() {
+    const rush  = document.querySelector('input[name="properties[Rush Processing]"]');
+    const color = document.querySelector('input[name="properties[_color_matching]"]');
+    if (!rush || !color) return;
+
+    function sync() {
+      rush.disabled  = color.checked;
+      color.disabled = rush.checked;
+    }
+
+    rush.addEventListener('change', sync);
+    color.addEventListener('change', sync);
+    sync();
+  }
+
+  document.querySelectorAll('input[name="properties[Rush Processing]"]').forEach(initExclusive);
 });
 
 const addEventFilter = () => {
@@ -327,8 +585,11 @@ class OptionDropdown extends HTMLElement {
     this.trigger = this.querySelector('[data-dropdown-trigger]');
     this.panel = this.querySelector('[data-dropdown-panel]');
     this.dropdownKey = this.dataset.dropdownKey;
+    this.currentProductKey = document.querySelector('product-form form')?.getAttribute('data-product-id');
 
     if (!this.trigger || !this.panel) return;
+
+    this.clearOpenedDropdownsIfProductChanged();
 
     document.addEventListener('DOMContentLoaded', () => {
       const allDropdowns = document.querySelectorAll('.product-info-wrapper option-dropdown');
@@ -340,7 +601,8 @@ class OptionDropdown extends HTMLElement {
     this.trigger.addEventListener('click', (e) => {
       if (
         e.target.closest('.mount-modal-trigger') ||
-        e.target.closest('.headrail-modal-trigger')
+        e.target.closest('.headrail-modal-trigger') || 
+        e.target.closest('.length-modal-trigger')
       ) return;
 
       this.toggle();
@@ -381,14 +643,18 @@ class OptionDropdown extends HTMLElement {
       return;
     }
 
-    
-    if (document.querySelector('input[name="construction"]:checked')){
-      if (this.isMountLocked()) {
-        this.showMountFirstMessage();
-        const m = document.querySelector('[data-dropdown-key="mount"]');
-        if (m && m !== this && !m.isOpen) m.open();
-        return;
-      }
+    if (this.isMountLocked()) {
+      this.showMountFirstMessage();
+      const m = document.querySelector('[data-dropdown-key="mount"]');
+      if (m && m !== this && !m.isOpen) m.open();
+      return;
+    }
+
+    if (this.isWidthLocked()) {
+      this.showWidthFirstMessage();
+      const w = document.querySelector('[data-dropdown-key="width"]');
+      if (w && w !== this && !w.isOpen) w.open();
+      return;
     }
 
     if (this.isPipingSizeLocked()) {
@@ -413,6 +679,8 @@ class OptionDropdown extends HTMLElement {
       document.body.classList.contains('template-product-woven-wood') ||
       document.body.classList.contains('template-product-valance') ||
       document.body.classList.contains('template-product-curtains') ||
+      document.body.classList.contains('template-product-cafe-curtains') ||
+      document.body.classList.contains('template-product-cafe-curtains-sheers') ||
       document.body.classList.contains('template-product-cornice');
     if (!requires) return false;
 
@@ -432,7 +700,7 @@ class OptionDropdown extends HTMLElement {
   isMountLocked() {
     if (this.dropdownKey === 'mount') return false;
 
-    const unlockedKeys = ['type', 'color'];
+    const unlockedKeys = ['type', 'color', 'construction'];
     if (unlockedKeys.includes(this.dropdownKey)) return false;
 
     const requires =
@@ -473,6 +741,31 @@ class OptionDropdown extends HTMLElement {
     const form = document.querySelector('product-form');
     if (form && typeof form.handleErrorMessage === 'function') {
       form.handleErrorMessage('Please select: size first');
+    }
+  }
+
+  isWidthLocked() {
+    if (this.dropdownKey === 'width') return false;
+
+    const unlockedKeys = ['type', 'color', 'style', 'mount', 'headrail', 'lining', 'trim', 'construction'];
+    if (unlockedKeys.includes(this.dropdownKey)) return false;
+
+    const requires =
+      document.body.classList.contains('template-product-woven-wood');
+    if (!requires) return false;
+
+    const widthInput = document.querySelector('input[name="properties[Width]"]');
+    if (!widthInput) return false;
+
+    const hasValue = widthInput.value != '' && widthInput.value !== 'undefined';
+
+    return !hasValue;
+  }
+
+  showWidthFirstMessage() {
+    const form = document.querySelector('product-form');
+    if (form && typeof form.handleErrorMessage === 'function') {
+      form.handleErrorMessage('Please select: width option first');
     }
   }
 
@@ -551,6 +844,8 @@ class OptionDropdown extends HTMLElement {
   saveOpenedDropdown() {
     if (!this.dropdownKey) return;
 
+    sessionStorage.setItem('openedDropdownsProduct', this.currentProductKey);
+
     const openedDropdowns = this.getOpenedDropdowns();
 
     if (!openedDropdowns.includes(this.dropdownKey)) {
@@ -608,6 +903,15 @@ class OptionDropdown extends HTMLElement {
 
     // Remove only this one, keep others
     this.removeOpenedDropdown();
+  }
+
+  clearOpenedDropdownsIfProductChanged() {
+    const savedProduct = sessionStorage.getItem('openedDropdownsProduct');
+
+    if (savedProduct !== this.currentProductKey) {
+      sessionStorage.removeItem('openedDropdowns');
+      sessionStorage.setItem('openedDropdownsProduct', this.currentProductKey);
+    }
   }
 }
 
@@ -784,7 +1088,13 @@ class QuantityInput extends HTMLElement {
       if (text) addButton.textContent = text;
     } else {
       addButton.removeAttribute("disabled");
-      if (window.variantStrings.addToCartHtml) {
+      const buyButtonText = getPreOrderEta(getSelectedTrimValues());
+      if (buyButtonText) {
+        const price =
+          (this.currentVariant.price / 100) *
+          parseInt(document.querySelector(".quantity-input").value, 10);
+        addButton.innerHTML = preOrderButtonHtml(formatter.format(price).replace(".00", ""), buyButtonText);
+      } else if (window.variantStrings.addToCartHtml) {
         const price =
           (this.currentVariant.price / 100) *
           parseInt(document.querySelector(".quantity-input").value, 10);
@@ -1341,6 +1651,9 @@ class SliderComponent extends HTMLElement {
   }
 
   resetZoomIcon() {
+    // Desktop click-to-zoom (magnify.js, only loaded when zoom is enabled).
+    if (typeof resetDesktopZoom === 'function') resetDesktopZoom(this);
+
     this.buttonZoomIn = this.querySelector('.zoom-wrapper .zoom-in');
     this.buttonZoomOut = this.querySelector('.zoom-wrapper .zoom-out');
     if (!this.buttonZoomIn && !this.buttonZoomOut) return;
@@ -1641,6 +1954,11 @@ class VariantSelects extends HTMLElement {
     if (!this.currentVariant) {
       this.toggleAddButton(true, "", true);
       this.setUnavailable();
+      
+      const scrollToCylindo = this.checkFirstOptionCylindo();
+      if (scrollToCylindo && window.__cylindoProductCodes && Object.keys(window.__cylindoProductCodes).length > 0) {
+        this.activateCylindoViewer();
+      }
     } else {
       this.updateMedia();
       this.updateOptionLegends();
@@ -1712,6 +2030,37 @@ class VariantSelects extends HTMLElement {
     }
   }
 
+  checkFirstOptionCylindo() {
+    if (!window.productType || !window.productSilhouette) return false;
+    
+    var activeCylindo = false;
+    let productType = window.productType.toLowerCase();
+    let productSilhouette = window.productSilhouette.toLowerCase();
+    const sizeInputs = document.querySelectorAll('input[name="Size"]');
+    const baseInputs = document.querySelectorAll('input[name="Base"]');
+    const seatInputs = document.querySelectorAll('input[name="Seat"]');
+
+    if (productType == 'bed' || productType == 'headboard' || productType == 'sofa' || productType == 'ottoman') {
+      if (document.querySelector('input[name="Size"]:checked') && sizeInputs) {
+        activeCylindo = true;
+      }
+    }
+    
+    if (productType == 'chair') {
+      if (document.querySelector('input[name="Base"]:checked') && baseInputs) {
+        activeCylindo = true;
+      }
+    }
+    
+    if (productType == 'sleeper' || (productType == 'sectional' && productSilhouette == 'holden')) {
+      if (document.querySelector('input[name="Seat"]:checked') && seatInputs) {
+        activeCylindo = true;
+      }
+    }
+
+    return activeCylindo;
+  }
+
   updateHeadRailDepth() {
     const headRailOptions = document.querySelectorAll('.product-form__input-headrail-depth input[name="properties[Headrail Depth]"]');
     if (!headRailOptions.length) return;
@@ -1737,27 +2086,22 @@ class VariantSelects extends HTMLElement {
         }
       });
     } else if (isWovenProduct) {
+      if (lengthValue === 0 || widthValue === 0) return;
+
+      let prev = document.querySelector('.product-form__input-headrail-depth input[name="properties[Headrail Depth]"]:checked');
+      
       let force25 = false;
       let weightGroup = document.querySelector('width-input-select');
-      if (weightGroup.classList.contains('heavy-weight')) {
-        if (widthValue > 60) {
-          force25 = true;
-        } else if (widthValue > 30) {
-          force25 = lengthValue > 24;
-        } else {
-          force25 = lengthValue > 48;
-        }
-      } else if (weightGroup.classList.contains('medium-weight')) {
-        if (widthValue > 60) {
-          force25 = true;
-        } else if (widthValue > 36) {
-          force25 = lengthValue > 36;
-        } else {
-          force25 = lengthValue > 54;
-        }
+      if (weightGroup.classList.contains('heavy')) {
+        force25 = !(widthValue <= 90 && lengthValue <= 62 && ((widthValue * lengthValue) / 144) <= 18.1);
+      } else if (weightGroup.classList.contains('medium')) {
+        force25 = !(widthValue <= 90 && lengthValue <= 65 && ((widthValue * lengthValue) / 144) <= 21.5);
       } else {
-        force25 = widthValue > 54 || lengthValue > 54;
+        force25 = !(widthValue <= 90 && lengthValue <= 68 && ((widthValue * lengthValue) / 144) <= 26);
       }
+      
+      const headrailMessage = document.querySelector('.headrail-message-wrapper');
+      if (headrailMessage) headrailMessage.classList.add('hidden');
       if (force25) {
         headRailOptions.forEach((option) => {
           if (option.value.includes('2.5')) {
@@ -1767,6 +2111,9 @@ class VariantSelects extends HTMLElement {
             option.setAttribute('disabled', true);
           }
         });
+        if (prev && prev.value != '2.5"') {
+          if (headrailMessage) headrailMessage.classList.remove('hidden');
+        }
       } else {
         headRailOptions.forEach((option) => {
           option.removeAttribute('disabled');
@@ -2390,7 +2737,7 @@ class VariantSelects extends HTMLElement {
       //     addButton.textContent = window.variantStrings.addToCart;
       //   }
       // }
-      const buyButtonText = this.detectPreOrderPompom(trimStyle);
+      const buyButtonText = getPreOrderEta(getSelectedTrimValues());
       if (buyButtonText) {
         let price =
           (this.currentVariant.price / 100) *
@@ -2401,7 +2748,7 @@ class VariantSelects extends HTMLElement {
           price = Math.round(price);
         }
 
-        addButton.innerHTML = `${formatter.format(price).replace(".00", "")} | ${buyButtonText}`;
+        addButton.innerHTML = preOrderButtonHtml(formatter.format(price).replace(".00", ""), buyButtonText);
       } else {
         if (window.variantStrings.addToCartHtml) {
           let price =
@@ -2633,41 +2980,7 @@ class VariantSelects extends HTMLElement {
   //   return null;
   // }
   detectPreOrderPompom(value) {
-    if (typeof value !== 'string' || !value) return null;
-    const valueLower = value.toLowerCase();
-
-    // Source 1: Section settings — definitive when present
-    const form =
-      this.closest('form[action*="/cart/add"]') ||
-      document.querySelector('form[action*="/cart/add"]');
-    const messageInput = form?.querySelector('input[name="properties[_pre_order_eta_message]"]');
-    const trimsInput = form?.querySelector('input[name="properties[_pre_order_eta_trims]"]');
-    const sectionMessage = messageInput?.value?.trim();
-    const sectionTrimsRaw = trimsInput?.value?.trim();
-
-    // If section settings are configured (both fields populated),
-    // this is the authoritative source — do not fall back to metafield
-    if (sectionMessage && sectionTrimsRaw) {
-      const trimsList = sectionTrimsRaw
-        .split(',')
-        .map(t => t.trim().toLowerCase())
-        .filter(Boolean);
-      return trimsList.some(t => t === valueLower) ? sectionMessage : null;
-    }
-
-    // Source 2: Metafield (only when section settings are absent)
-    if (
-      typeof preorder_eta_pom_pom !== 'undefined' &&
-      preorder_eta_pom_pom &&
-      Object.keys(preorder_eta_pom_pom).length > 0 &&
-      Array.isArray(preorder_eta_pom_pom.eta_option)
-    ) {
-      if (preorder_eta_pom_pom.eta_option.some(option => option.toLowerCase() === valueLower)) {
-        return preorder_eta_pom_pom.text_pom_pom || null;
-      }
-    }
-
-    return null;
+    return getPreOrderEta([value]);
   }
 
   checkChairFurnitureOption() {
@@ -3177,6 +3490,7 @@ class WidthInputSelect extends WidthInput {
         if (!option.classList.contains('select-title')) {
           if (option.value == 0) {
             option.selected = true;
+            value = valueInches;
           }
           if (option.value != 0) {
             option.setAttribute('disabled', '');
@@ -3202,9 +3516,6 @@ class WidthInputSelect extends WidthInput {
     setTimeout(() => {
       if (this.classList.contains('width-woven')) {
         this.updateOptionHeadRailWoven(value);
-        if (this.classList.contains('heavy-weight')) {
-          this.updateOptionHeight(value);
-        }
       } else {
         this.updateOptionHeadRail(value);
       }
@@ -3223,94 +3534,89 @@ class WidthInputSelect extends WidthInput {
     }
   }
 
-  updateOptionHeight(value) {
-    if (!this.lengthInputForm) return;
-    const lengthSelect = this.lengthInputForm.querySelector('#length-inches-options');
-    const lengthFractionSelect = this.lengthInputForm.querySelector('#length-fraction-options');
-    let lengthInput = this.lengthInputForm.querySelector('input[name="properties[Length]"]');
-    let lengthInputValue = parseFloat(lengthInput?.value || 0);
-    
-    const maxHeight = value > 60 ? 66 : 96;
-    lengthInput.setAttribute('max', maxHeight)
-
-    lengthSelect.querySelectorAll('option').forEach((option) => {
-      const val = parseFloat(option.value);
-      if (val > maxHeight) {
-        option.setAttribute('disabled', true);
-        option.setAttribute('hidden', '');
-      } else {
+  wovenSetHeadrail(width, length) {
+    const headRailOptions = document.querySelectorAll('.product-form__input-headrail-depth input[name="properties[Headrail Depth]"]');
+    if (!headRailOptions.length || !width || !length) return;
+  
+    let hrL = 68;
+    let hrSqft = 26;
+    if (this.classList.contains('medium')) {
+      hrL = 65;
+      hrSqft = 21.5;
+    } else if (this.classList.contains('heavy')) {
+      hrL = 62;
+      hrSqft = 18.1;
+    }
+    const use15 = length <= hrL && this.calculatorSQFT(width, length) <= hrSqft;
+    const checked = document.querySelector('input[name="properties[Headrail Depth]"]:checked');
+  
+    headRailOptions.forEach((option) => {
+      if (option.value.includes(use15 ? '1.5' : '2.5')) {
         option.removeAttribute('disabled');
-        option.removeAttribute('hidden');
+        if (!use15) option.checked = true;
+      } else if (!use15) {
+        option.setAttribute('disabled', true);
       }
     });
-    if (parseFloat(lengthInputValue) >= maxHeight) {
-      lengthSelect.querySelector(`option[value="${maxHeight}"`).selected = true;
-      lengthFractionSelect.querySelector(`option:not(.select-title)[value="0"]`).selected = true;
-      lengthSelect.dispatchEvent(new Event('change', { bubbles: true }));
-    } else if (lengthSelect.value == 66) {
-      lengthSelect.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    const variantRadios = document.querySelector('variant-radios');
-    if (!variantRadios) return;
-    variantRadios?.updateURL();
   }
 
   updateOptionHeadRailWoven(value) {
-    const headRailOptions = document.querySelectorAll('.product-form__input-headrail-depth input[name="properties[Headrail Depth]"]');
-    if (!headRailOptions.length) return;
-    let length = 0;
-    if (this.lengthInputForm) {
-      length = parseFloat(this.lengthInputForm.querySelector('input[name="properties[Length]"]')?.value || 0);
-    }
-    const width = value;
-    let force25 = false;
+    const lengthEl = this.lengthInputForm;
+    if (!lengthEl) return;
+    const maxL = this.wovenMaxLength(value);
+    const maxInt = Math.floor(maxL);
 
-   
-    if (this.classList.contains('heavy-weight')) {
-      if (width > 60) {
-        force25 = true;
-      } else if (width > 30) {
-        force25 = length > 24;
-      } else {
-        force25 = length > 48;
+    const lengthInches = lengthEl.querySelector('#length-inches-options');
+    const lengthFraction = lengthEl.querySelector('#length-fraction-options');
+    const lengthInput = lengthEl.querySelector('input[name="properties[Length]"]');
+    const length = parseFloat(lengthInput?.value) || 0;
+
+    lengthInput.setAttribute('max', maxL);
+    lengthInches.querySelectorAll('option:not(.select-title)').forEach((option) => {
+      const over = parseFloat(option.value) > maxL;
+      option.toggleAttribute('disabled', over);
+      option.toggleAttribute('hidden', over);
+    });
+    lengthFraction.querySelectorAll('option:not(.select-title)').forEach((option) => {
+      const over = parseFloat(lengthInches.value) == maxInt && parseFloat(option.value) > maxL - maxInt + 1e-9;
+      option.toggleAttribute('disabled', over);
+      option.toggleAttribute('hidden', over);
+      if (over && option.selected) {
+        lengthFraction.querySelector('option:not(.select-title)[value="0"]').selected = true;
       }
-    } else if (this.classList.contains('medium-weight')) {
-      if (width > 60) {
-        force25 = true;
-      } else if (width > 36) {
-        force25 = length > 36;
-      } else {
-        force25 = length > 54;
+    });
+
+    if (length > maxL) {
+      lengthInches.querySelector('option.select-title').selected = true;
+      lengthFraction.querySelector('option.select-title').selected = true;
+      lengthInput.value = '';
+      document.querySelector(".product-form__input-length .form__label span:not(.length-modal-trigger)").innerHTML = `<span class="option-not-selected">${window.cartStrings.selectLength}</span>`;
+      const form = document.querySelector('product-form');
+      if (form && typeof form.handleErrorMessage === 'function') {
+        form.handleErrorMessage('Please select: LENGTH COMPATIBLE FOR THIS WIDTH');
       }
-    } else {
-      force25 = width > 54 || length > 54;
+      return;
     }
 
-    if (force25) {
-      headRailOptions.forEach((option) => {
-        if (option.value.includes('2.5')) {
-          option.checked = true;
-        } else {
-          option.setAttribute('disabled', true)
-        }
-      });
-    } else {
-      headRailOptions.forEach((option) => {
-        if (option.value.includes('1.5')) {
-          option.removeAttribute('disabled')
-        }
-      });
+    this.wovenSetHeadrail(value, length);
+  }
 
-      // Dispatch change trigger updateURL
-      const checked = document.querySelector('input[name="properties[Headrail Depth]"]:checked');
-      if (checked) {
-        checked.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+  calculatorSQFT(width, length) {
+    return (width * length) / 144;
+  }
+
+  wovenMaxLength(width) {
+    let maxL = 80;
+    let maxSqft = 50;
+    if (this.classList.contains('medium')) {
+      maxL = 78;
+      maxSqft = 44.5;
+    } else if (this.classList.contains('heavy')) {
+      maxL = 64;
+      maxSqft = 29;
     }
-    const variantRadios = document.querySelector('variant-radios');
-    if (!variantRadios) return;
-    variantRadios?.updateURL();
+    const raw = Math.min(maxL, (maxSqft * 144) / width);
+    return Math.floor(raw * 4 + 1e-9) / 4;
   }
 
 }
@@ -3346,29 +3652,17 @@ class LengthInputSelect extends LengthInput {
       size = "Extra Large";
     }
 
-    const maxLength = this.lengthInput.getAttribute('max');
-    if (valueInches == maxLength) {
-      value = maxLength;
-      this.lengthInches.value = maxLength;
-      this.lengthFraction.querySelectorAll('option').forEach((option) => {
-        if (!option.classList.contains('select-title')) {
-          if (option.value == 0) {
-            option.selected = true;
-          }
-          if (option.value != 0) {
-            option.setAttribute('disabled', '');
-            option.setAttribute('hidden', '')
-          }
-        }
-      })
-    } else {
-      this.lengthFraction.querySelectorAll('option').forEach((option) => {
-        if (!option.classList.contains('select-title')) {
-          option.removeAttribute('disabled');
-          option.removeAttribute('hidden')
-        }
-      })
-    }
+    const maxL = parseFloat(this.lengthInput.getAttribute('max'));
+    const maxInt = Math.floor(maxL);
+    this.lengthFraction.querySelectorAll('option:not(.select-title)').forEach((option) => {
+      const over = parseFloat(this.lengthInches.value) == maxInt && parseFloat(option.value) > maxL - maxInt + 1e-9;
+      option.toggleAttribute('disabled', over);
+      option.toggleAttribute('hidden', over);
+      if (over && option.selected) {
+        this.lengthFraction.querySelector('option:not(.select-title)[value="0"]').selected = true;
+        value = valueInches;
+      }
+    });
 
     // XLarge 150-200
     this.lengthInput.value = value + '"';
@@ -3389,11 +3683,37 @@ class LengthInputSelect extends LengthInput {
   }
 
   updateOptionLegend(inches, fraction) {
-    this.label = document.querySelector(".product-form__input-length .form__label span");
+    this.label = document.querySelector(".product-form__input-length .form__label span:not(.length-modal-trigger)");
     let fractionText = '';
     if (this.label) {
       this.label.innerText = inches + fractionText + '"'
     }
+  }
+
+  wovenSetHeadrail(width, length) {
+    const headRailOptions = document.querySelectorAll('.product-form__input-headrail-depth input[name="properties[Headrail Depth]"]');
+    if (!headRailOptions.length || !width || !length) return;
+  
+    let hrL = 68;
+    let hrSqft = 26;
+    if (this.classList.contains('medium')) {
+      hrL = 65;
+      hrSqft = 21.5;
+    } else if (this.classList.contains('heavy')) {
+      hrL = 62;
+      hrSqft = 18.1;
+    }
+    const use15 = length <= hrL && this.calculatorSQFT(width, length) <= hrSqft;
+    const checked = document.querySelector('input[name="properties[Headrail Depth]"]:checked');
+  
+    headRailOptions.forEach((option) => {
+      if (option.value.includes(use15 ? '1.5' : '2.5')) {
+        option.removeAttribute('disabled');
+        if (!use15) option.checked = true;
+      } else if (!use15) {
+        option.setAttribute('disabled', true);
+      }
+    });
   }
 
   updateOptionHeadRailWoven(value) {
@@ -3403,53 +3723,56 @@ class LengthInputSelect extends LengthInput {
     if (this.widthInputForm) {
       width = parseFloat(this.widthInputForm.querySelector('input[name="properties[Width]"]')?.value || 0);
     }
-    const length = value;
-    let force25 = false;
+    const maxL = this.wovenMaxLength(width);
+    const maxInt = Math.floor(maxL);
+    const length = parseFloat(this.lengthInput?.value) || 0;
 
-    if (this.classList.contains('heavy-weight')) {
-      if (width > 60) {
-        force25 = true;
-      } else if (width > 30) {
-        force25 = length > 24;
-      } else {
-        force25 = length > 48;
+    this.lengthInput.setAttribute('max', maxL);
+    this.lengthInches.querySelectorAll('option:not(.select-title)').forEach((option) => {
+      const over = parseFloat(option.value) > maxL;
+      option.toggleAttribute('disabled', over);
+      option.toggleAttribute('hidden', over);
+    });
+    this.lengthFraction.querySelectorAll('option:not(.select-title)').forEach((option) => {
+      const over = parseFloat(this.lengthInches.value) == maxInt && parseFloat(option.value) > maxL - maxInt + 1e-9;
+      option.toggleAttribute('disabled', over);
+      option.toggleAttribute('hidden', over);
+      if (over && option.selected) {
+        this.lengthFraction.querySelector('option:not(.select-title)[value="0"]').selected = true;
       }
-    } else if (this.classList.contains('medium-weight')) {
-      if (width > 60) {
-        force25 = true;
-      } else if (width > 36) {
-        force25 = length > 36;
-      } else {
-        force25 = length > 54;
+    });
+
+    if (length > maxL) {
+      this.lengthInches.querySelector('option.select-title').selected = true;
+      this.lengthFraction.querySelector('option.select-title').selected = true;
+      this.lengthInput.value = '';
+      document.querySelector(".product-form__input-length .form__label span:not(.length-modal-trigger)").innerHTML = `<span class="option-not-selected">${window.cartStrings.selectLength}</span>`;
+      const form = document.querySelector('product-form');
+      if (form && typeof form.handleErrorMessage === 'function') {
+        form.handleErrorMessage('Please select: LENGTH COMPATIBLE FOR THIS WIDTH');
       }
-    } else {
-      force25 = width > 54 || length > 54;
+      return;
     }
 
-    if (force25) {
-      headRailOptions.forEach((option) => {
-        if (option.value.includes('2.5')) {
-          option.checked = true;
-        } else {
-          option.setAttribute('disabled', true)
-        }
-      });
-    } else {
-      headRailOptions.forEach((option) => {
-        if (option.value.includes('1.5')) {
-          option.removeAttribute('disabled')
-        }
-      });
+    this.wovenSetHeadrail(width, value);
+  }
 
-      // Dispatch change trigger updateURL
-      const checked = document.querySelector('input[name="properties[Headrail Depth]"]:checked');
-      if (checked) {
-        checked.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+  calculatorSQFT(width, length) {
+    return (width * length) / 144;
+  }
+
+  wovenMaxLength(width) {
+    let maxL = 80;
+    let maxSqft = 50;
+    if (this.classList.contains('medium')) {
+      maxL = 78;
+      maxSqft = 44.5;
+    } else if (this.classList.contains('heavy')) {
+      maxL = 64;
+      maxSqft = 29;
     }
-    const variantRadios = document.querySelector('variant-radios');
-    if (!variantRadios) return;
-    variantRadios?.updateURL();
+    const raw = Math.min(maxL, (maxSqft * 144) / width);
+    return Math.floor(raw * 4 + 1e-9) / 4;
   }
 }
 
@@ -4321,11 +4644,21 @@ class RomanShadeTrimTradios extends TrimRadios {
     const mainSlider = document.querySelector(".main-images-slider");
     const thumbnailSlider = document.querySelector(".thumbnail-slider");
 
-    const mount = this.getSelectedMount()?.value || null;
+    // Mount falls back to "Inside" (the default mount) so picking a
+    // Construction alone already shows its render, without waiting for a
+    // Mount selection. The Mount radios stay unchecked and still required.
+    const mount = this.getSelectedMount()?.value || 'Inside';
     const construction = this.getSelectedConstruction()?.value || null;
-    const wovenStyle = this.getSelectedWovenStyle()?.value || null;
+    // Woven wood renders are named per Style, so fall back to the first Style
+    // (Classic) too until one is picked. The Style radios stay unchecked.
+    const wovenStyle =
+      this.getSelectedWovenStyle()?.value ||
+      (document.body.classList.contains('template-product-woven-wood')
+        ? this.trimWovenStyles?.[0]?.value
+        : null) ||
+      null;
 
-    if (!mount || !construction) return;
+    if (!construction) return;
 
     let baseString = `${this.handleizeText(construction)}-${this.handleizeText(mount)}`;
     if (wovenStyle) {
@@ -4948,12 +5281,26 @@ class FabricCardOptions extends HTMLElement {
 
   handleClick(e) {
     e.preventDefault();
-    const target = e.target;
+    const target = e.currentTarget;
     if (target.classList.contains('current')) return;
 
-    this.querySelector('.image-option.current').classList.remove('current');
+    const current = this.querySelector('.image-option.current');
+    if (current) {
+      current.classList.remove('current');
+      current.removeAttribute('aria-current');
+    }
     target.classList.add('current');
-    const href = target.getAttribute('href')?.split('?')[0];
+    target.setAttribute('aria-current', 'true');
+
+    // The list and "+ more" labels name the product the card shows, so follow the selection.
+    const oldTitle = current?.querySelector('img')?.alt;
+    const newTitle = target.querySelector('img')?.alt;
+    if (oldTitle && newTitle) {
+      this.querySelectorAll('.fabric-option-list[aria-label], .show-more[aria-label]').forEach((el) => {
+        el.setAttribute('aria-label', el.getAttribute('aria-label').replace(oldTitle, newTitle));
+      });
+    }
+    const href = target.dataset.url?.split('?')[0];
     if (!href) return;
       fetch(`${href}?view=card-product`)
       .then(response => response.text())
@@ -4990,3 +5337,133 @@ class FabricCardOptions extends HTMLElement {
 }
 
 customElements.define('fabric-card-option', FabricCardOptions);
+
+class FabricDetailPopup extends HTMLElement {
+  constructor() {
+    super();
+    this.hoverTimer = null;
+    this.preloaded = new Set();
+  }
+  connectedCallback() {
+    if (this.initialized) return;
+    this.initialized = true;
+
+    this.panel = this.querySelector('.fabric-detail-popup-wrapper');
+    this.els = {
+      image: this.panel.querySelector('.fabric-detail-image img'),
+      title: this.panel.querySelector('.fabric-detail-title'),
+      description: this.panel.querySelector('.fabric-detail-description'),
+      tier: this.panel.querySelector('.fabric-detail-tier'),
+    };
+    this.defaultId = this.querySelector('.image-option.current')?.dataset.fabricPopup;
+
+    const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+
+    this.swatches = this.querySelectorAll('.image-option');
+    this.swatches.forEach(swatch => {
+      const id = swatch.dataset.fabricPopup;
+      swatch.addEventListener('mouseenter', () => {
+        if (isMobile()) return;
+        this.preload(id);
+        this.showWithDelay(id, 150);
+      });
+
+      swatch.addEventListener('mouseleave', () => {
+        if (isMobile()) return;
+        this.showWithDelay(this.defaultId, 100);
+      });
+    });
+
+    this.atcBtn = this.querySelector('.fabric-detail-atc');
+    this.atcBtn.addEventListener('click', (e) => this.handleClick(e));
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.hoverTimer);
+  }
+
+  getTemplate(id) {
+    this.template = this.querySelector(`template[id="${id}"]`);
+    if (!this.template) this.template = this.querySelector(`template[id="${this.defaultId}"]`);
+
+    return this.template;
+  }
+
+  show(id) {
+    this.template = this.querySelector(`template[id="${id}"]`);
+    let isTemplate = true;
+    if (!this.template || !id) {
+      isTemplate = false;
+      this.template = this.querySelector(`template[id="${this.defaultId}"]`);
+    }
+
+    const src = this.template.content;
+    if (src.querySelector('.fabric-detail-title')) {
+      this.els.title.textContent = src.querySelector('.fabric-detail-title').textContent;
+    }
+    if (src.querySelector('.fabric-detail-tier')) {
+      this.els.tier.textContent = src.querySelector('.fabric-detail-tier').textContent;
+    }
+    if (src.querySelector('.fabric-detail-description')) {
+      this.els.description.innerHTML = src.querySelector('.fabric-detail-description').innerHTML;
+    }
+    
+    const img = src.querySelector('.fabric-detail-image img');
+    if (img) {
+      this.els.image.src = img.getAttribute('src');
+      this.els.image.srcset = img.getAttribute('src');
+      this.els.image.alt = img.getAttribute('alt');
+    }
+    
+    if (id == this.defaultId || !isTemplate) {
+      this.atcBtn.classList.remove('hidden');
+    } else {
+      this.atcBtn.classList.add('hidden');
+    }
+  }
+
+  showWithDelay(id, delay) {
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => this.show(id), delay);
+  }
+
+  preload(id) {
+    if (this.preloaded.has(id)) return;
+    const src = this.getTemplate(id)?.content.querySelector('.fabric-detail-image img')?.getAttribute('src');
+    if (src) {
+      new Image().src = src;
+      this.preloaded.add(id);
+    }
+  }
+
+  handleClick(e) {
+    e.preventDefault();
+    const variant = e.target.dataset?.variantId;
+    if (!variant) return;
+    const body = {
+      items: [{
+        id: variant,
+        quantity: 1
+      }]
+    };
+
+    if (e.target.classList.contains('loading')) return;
+    e.target.classList.add('loading');
+
+    fetch("/cart/add.js", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    }).then(response => {
+      
+      return response.json();
+    }).then(responseData => {
+      e.target.classList.remove('loading');
+      document.querySelector('cart-drawer').fetchAndOpenCart();
+    }).catch(err => console.error(err))
+    .finally(() => e.target.classList.remove('loading'));
+  }
+}
+customElements.define('fabric-detail-popup', FabricDetailPopup);

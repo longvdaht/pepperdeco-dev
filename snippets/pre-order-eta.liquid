@@ -1,0 +1,114 @@
+{%- comment -%}
+  Outputs the pre-order ETA message for a product, or nothing.
+
+  Accepts:
+  - product: {Object} product object
+  - trim: {String} selected Trim value (optional)
+  - trim_style: {String} selected Trim Style value (optional)
+  - output: {String} 'date' to output only the M/D date (optional)
+
+  Sources:
+  - Trim-level: every Pre-order ETA metaobject entry (shop.metaobjects.pre_order_eta: text_pom_pom,
+    eta_option, date). Applies to any product when the selected trim is in eta_option.
+  - Product-level: product.metafields.custom.product_pre_order (pre_order_text, date), or the main
+    product's (pepper.parent_product) when a style product has none. Always applies.
+  Entries whose date has passed are ignored. When both apply, the later date wins;
+  a tie goes to the trim-level message. Entries without a date never expire and
+  lose to any dated entry. The date is shown as M/D in place of "[date]", otherwise
+  appended as ", ETA M/D" (dropping a trailing "ETA" from the text) unless the text already contains it.
+  With output: 'date', outputs only the winning entry's date as M/D (blank if none), which the
+  order confirmation email shows as "Pre-order, ETA M/D".
+
+  Keep in sync with getPreOrderEta() in assets/global.js and notifications/order-confirmation.html.
+{%- endcomment -%}
+{%- liquid
+  assign today = 'now' | date: '%Y%m%d' | plus: 0
+  assign trim_value = trim | downcase | strip
+  assign trim_style_value = trim_style | downcase | strip
+
+  assign best_text = ''
+  assign best_date = -1
+  assign best_date_label = ''
+
+  # Trim-level entries are shop-wide: any entry listing the selected trim applies, so they
+  # don't need assigning to products. If several match, the latest date wins.
+  # Metaobject type handle must match snippets/pre-order-eta-data.liquid
+  if trim_value != blank or trim_style_value != blank
+    for trim_eta in shop.metaobjects.pre_order_eta.values
+      if trim_eta.text_pom_pom == blank or trim_eta.eta_option == blank
+        continue
+      endif
+
+      assign trim_matches = false
+      for option in trim_eta.eta_option.value
+        assign option_clean = option | downcase | strip
+        if option_clean == trim_value or option_clean == trim_style_value
+          assign trim_matches = true
+          break
+        endif
+      endfor
+      if trim_matches == false
+        continue
+      endif
+
+      assign trim_date = 0
+      if trim_eta.date != blank
+        assign trim_date = trim_eta.date.value | date: '%Y%m%d' | plus: 0
+      endif
+      if trim_date == 0 or trim_date >= today
+        if trim_date > best_date
+          assign best_text = trim_eta.text_pom_pom.value
+          assign best_date = trim_date
+          assign best_date_label = trim_eta.date.value | date: '%-m/%-d'
+        endif
+      endif
+    endfor
+  endif
+
+  # Style products (e.g. curtain constructions) fall back to their main product's entry.
+  # Keep in sync with snippets/pre-order-eta-data.liquid
+  assign product_eta = product.metafields.custom.product_pre_order.value
+  if product_eta == blank
+    assign product_eta = product.metafields.pepper.parent_product.value.metafields.custom.product_pre_order.value
+  endif
+  if product_eta.pre_order_text != blank
+    assign product_date = 0
+    if product_eta.date != blank
+      assign product_date = product_eta.date.value | date: '%Y%m%d' | plus: 0
+    endif
+    if product_date == 0 or product_date >= today
+      if product_date > best_date
+        assign best_text = product_eta.pre_order_text.value
+        assign best_date_label = product_eta.date.value | date: '%-m/%-d'
+      endif
+    endif
+  endif
+
+  if output == 'date'
+    echo best_date_label
+  else
+    if best_date_label != blank
+      if best_text contains '[date]' or best_text contains '[DATE]'
+        assign best_text = best_text | replace: '[date]', best_date_label | replace: '[DATE]', best_date_label
+      elsif best_text contains best_date_label
+        # Date already typed into the text
+      else
+        # Always "<text>, ETA M/D"; a trailing "ETA" typed into the text is dropped so it isn't repeated
+        assign best_text = best_text | strip
+        assign text_tail = best_text | downcase | slice: -4, 4
+        if text_tail == ' eta' or text_tail == ',eta'
+          assign text_length = best_text.size | minus: 3
+          assign best_text = best_text | slice: 0, text_length | strip
+          assign text_tail = best_text | slice: -1, 1
+          if text_tail == ','
+            assign text_length = best_text.size | minus: 1
+            assign best_text = best_text | slice: 0, text_length | strip
+          endif
+        endif
+        assign best_text = best_text | append: ', ETA ' | append: best_date_label
+      endif
+    endif
+
+    echo best_text
+  endif
+-%}

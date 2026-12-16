@@ -163,6 +163,8 @@ class CartDrawer extends HTMLElement {
       this.closeDrawer();
     })
 
+    document.addEventListener('keydown', this.onKeyDown.bind(this));
+
     this.requestSequence = 0;
     this.pendingLines = new Set();
   }
@@ -176,10 +178,10 @@ class CartDrawer extends HTMLElement {
       .then((cart) => {
         if (cart.items.length !== 0) {
           this.outer.classList.remove('is-empty');
-          this.renderCart(cart);
+          this.renderPromise = this.renderCart(cart);
         } else if (cart.items.length === 0) {
           this.outer.classList.add('is-empty');
-          this.renderCart(cart);
+          this.renderPromise = this.renderCart(cart);
         }
         this.checkSetupFeeInCart(cart);
         this.checkRushQtyInCart(cart);
@@ -220,6 +222,7 @@ class CartDrawer extends HTMLElement {
 
         const parsedState = JSON.parse(state);
         this.outer.classList.toggle('is-empty', parsedState.item_count === 0);
+        this.updateAfterpay(parsedState.total_price);
 
         // this.subtotal.innerHTML = `$${(parsedState.items_subtotal_price / 100).toFixed(0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
         this.totalPriceCheckout.innerHTML = `$${(parsedState.items_subtotal_price / 100).toFixed(0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
@@ -237,6 +240,8 @@ class CartDrawer extends HTMLElement {
 
           elementToReplace.innerHTML =
             this.getSectionInnerHTML(parsedState.sections[section.section], section.selector);
+          // Rendered outside renderCart, so its "unchanged" shortcut must not trust the old copy.
+          this.renderedContentsHTML = null;
         }));
 
         const lineItem = document.getElementById(`cart-product-${line}`);
@@ -290,12 +295,21 @@ class CartDrawer extends HTMLElement {
   }
 
   renderCart(cart) {
-    fetch(`${window.location.pathname}?sections=main-cart-items`)
+    return fetch(`${window.location.pathname}?sections=main-cart-items`)
       .then(response => response.json())
       .then(parsedState => {
-        
+        // Before the unchanged-contents shortcut: a total can change without the line HTML changing.
+        this.updateAfterpay(cart.total_price);
+
+        // Third-party apps (e.g. Remark) also call renderCart on every cart change. Skip the
+        // re-render when nothing changed: replacing the drawer's DOM under a screen reader
+        // resets its cursor.
+        const contentsHTML = this.getSectionInnerHTML(parsedState['main-cart-items'], '.js-contents');
+        if (contentsHTML === this.renderedContentsHTML) return;
+        this.renderedContentsHTML = contentsHTML;
+
         this.subtotal.innerText = `$${(cart.items_subtotal_price / 100).toFixed(0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
-        this.cartContents.innerHTML = this.getSectionInnerHTML(parsedState['main-cart-items'], '.js-contents');
+        this.cartContents.innerHTML = contentsHTML;
         this.totalPriceCheckout.innerHTML = `$${(cart.items_subtotal_price / 100).toFixed(0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 
         if (this.originalTotalCartPage) {
@@ -312,10 +326,46 @@ class CartDrawer extends HTMLElement {
       })
   }
 
+  // The cart footers (drawer and cart page) are not part of the re-rendered section,
+  // so the Afterpay line is rewritten here from the fresh cart total. Same rules as
+  // snippets/cart-afterpay.liquid. total_price is after discounts and trade pricing.
+  updateAfterpay(totalPrice) {
+    const total = Number(totalPrice);
+    if (isNaN(total)) return;
+
+    const format = (cents) =>
+      typeof window.Shopify?.formatMoney === 'function'
+        ? window.Shopify.formatMoney(cents)
+        : `$${(cents / 100).toFixed(2)}`;
+
+    document.querySelectorAll('.qp-descrip[data-qp-min]').forEach((descrip) => {
+      const text = descrip.querySelector('.qp-descrip__text');
+      if (!text) return;
+
+      const min = parseInt(descrip.dataset.qpMin, 10);
+      const max = parseInt(descrip.dataset.qpMax, 10);
+      let html;
+
+      if (total < min) {
+        html = `on orders <span class="qp--nowrap">over ${format(min)}</span>`;
+      } else if (total > max) {
+        html = `on orders <span class="qp--nowrap">up to ${format(max)}</span>`;
+      } else {
+        html = `of <span class="qp-descrip__price">${format(Math.round(total / 4))}</span>`;
+      }
+
+      // Only write on change, like updateCartCount, so the open drawer is not mutated needlessly.
+      if (text.innerHTML !== html) text.innerHTML = html;
+    });
+  }
+
   updateCartCount() {
     this.cartItemCount = document.querySelector('[data-cart-length]') ? document.querySelector('[data-cart-length]').dataset.cartLength : null;
-    this.cartCount.innerHTML = this.cartItemCount ? parseInt(this.cartItemCount, 10) : null;
-    this.cartCountDrawer.innerHTML = this.cartItemCount ? parseInt(this.cartItemCount, 10) : 0;
+    // Only write on change: rewriting the same number still mutates the open drawer.
+    const headerCount = this.cartItemCount ? String(parseInt(this.cartItemCount, 10)) : '';
+    const drawerCount = this.cartItemCount ? String(parseInt(this.cartItemCount, 10)) : '0';
+    if (this.cartCount.textContent !== headerCount) this.cartCount.textContent = headerCount;
+    if (this.cartCountDrawer.textContent !== drawerCount) this.cartCountDrawer.textContent = drawerCount;
   }
 
   getSectionInnerHTML(html, selector) {
@@ -325,18 +375,102 @@ class CartDrawer extends HTMLElement {
   }
 
   openDrawer() {
+    if (!this.triggerElement || this.triggerElement === document.body) this.triggerElement = document.activeElement;
     this.body.classList.add('model-active');
     this.drawer.classList.add('is-active');
+    this.setBackgroundInert(true);
+
+    // iOS VoiceOver ignores focus() on an element that is still off-screen, so wait for the
+    // slide-in to finish (with a fallback in case no transition runs).
+    const close = this.outer.querySelector('.cart-close');
+    let focused = false;
+    const focusClose = () => {
+      if (focused || !this.drawer.classList.contains('is-active')) return;
+      focused = true;
+      this.outer.removeEventListener('transitionend', onEnd);
+      close?.focus();
+    };
+    const onEnd = (event) => {
+      if (event.target === this.outer && event.propertyName === 'transform') focusClose();
+    };
+    this.outer.addEventListener('transitionend', onEnd);
+    setTimeout(focusClose, 350);
   }
 
   closeDrawer() {
+    if (!this.drawer.classList.contains('is-active')) return;
     this.body.classList.remove('model-active');
     this.drawer.classList.remove('is-active');
+    this.setBackgroundInert(false);
+
+    // Return focus to whatever opened the drawer (e.g. "Add Swatch to Cart").
+    if (this.triggerElement?.isConnected) this.triggerElement.focus();
+    this.triggerElement = null;
+  }
+
+  // Makes everything outside the drawer inert while it is open. aria-modal alone is not
+  // enough on iOS: VoiceOver can still swipe to, or land on, content behind the drawer.
+  setBackgroundInert(inert) {
+    // Always restore what we made inert before: openDrawer can run twice (e.g. a bed with
+    // Platform adds an extra product and opens the cart again). Without this, the second call
+    // skips the already-inert elements, forgets them, and closing the drawer leaves the page dead.
+    this.inertObserver?.disconnect();
+    (this.inertElements || []).forEach((el) => (el.inert = false));
+    this.inertElements = [];
+    if (!inert) return;
+    const makeInert = (el) => {
+      if (el.nodeType !== Node.ELEMENT_NODE || el.inert || ['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+      el.inert = true;
+      this.inertElements.push(el);
+    };
+    const path = [];
+    for (let node = this.drawer; node && node !== document.body; node = node.parentElement) {
+      path.push(node);
+      [...node.parentElement.children].forEach((sibling) => sibling !== node && makeInert(sibling));
+    }
+    // Apps (e.g. the chat widget) can inject elements while the drawer is open; keep those inert too.
+    this.inertObserver = new MutationObserver((mutations) => {
+      mutations.forEach((m) => m.addedNodes.forEach((n) => !path.includes(n) && makeInert(n)));
+    });
+    path.forEach((node) => this.inertObserver.observe(node.parentElement, { childList: true }));
+  }
+
+  // Keeps keyboard focus inside the open drawer. Focusable elements are looked up
+  // on each Tab because the line items re-render while the drawer is open.
+  onKeyDown(event) {
+    if (!this.drawer.classList.contains('is-active')) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeDrawer();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const focusable = getFocusableElements(this.outer).filter((el) => el.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (!this.outer.contains(document.activeElement)) {
+      event.preventDefault();
+      first.focus();
+    } else if (event.shiftKey && (document.activeElement === first || document.activeElement === this.outer)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   fetchAndOpenCart() {
+    // Remember the trigger now: the add-to-cart button can lose focus while the cart loads.
+    this.triggerElement = document.activeElement;
     this.fetchCart(() => {
-      this.openDrawer();
+      // Open only once the line items are rendered: replacing the drawer's content after
+      // focus has moved in makes iOS VoiceOver drop its cursor.
+      (this.renderPromise || Promise.resolve()).then(() => this.openDrawer());
     });
   }
 

@@ -1,0 +1,17 @@
+{% comment %}
+  Outputs the active sitewide-promo mode for trade messaging on PDPs: "replace", "hide", or nothing.
+  Configured in Theme settings > Trade promo override (start/end are compared in absolute time,
+  so the UTC offset written in the setting decides when it flips, not the store timezone).
+
+  Usage: {%- capture promo_mode -%}{% render 'b2b-promo-state' %}{%- endcapture -%}
+{% endcomment %}
+{%- liquid
+  if settings.trade_promo_enabled
+    assign promo_now = 'now' | date: '%s' | plus: 0
+    assign promo_start = settings.trade_promo_start | date: '%s' | plus: 0
+    assign promo_end = settings.trade_promo_end | date: '%s' | plus: 0
+    if promo_start > 0 and promo_end > 0 and promo_now >= promo_start and promo_now < promo_end
+      echo settings.trade_promo_mode
+    endif
+  endif
+-%}

@@ -9,6 +9,21 @@
  */
 {
   "sections": {
+    "section_page_title_mNiKPR": {
+      "type": "section-page-title",
+      "name": "Page Title",
+      "settings": {
+        "background_color": "#fff",
+        "color_text": "#242524",
+        "title": "Design Assistance",
+        "title_type": "type-2",
+        "description": "",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
     "main": {
       "type": "main-page",
       "disabled": true,
@@ -31,6 +46,7 @@
     },
     "section_image_with_text_column_JgMzwk": {
       "type": "section-image-with-text-column",
+      "disabled": true,
       "settings": {
         "background_color": "#f3f1ec",
         "heading": "Design Assistance",
@@ -53,9 +69,8 @@
         "text_above_a8UE4F": {
           "type": "text-above",
           "settings": {
-            "heading": "How it works:",
-            "subheading": "<p>Step 01.</p>",
-            "content": "<p>Tell us about your space—share your questions, design needs, and photos below.</p>",
+            "subheading": "<p>Step 01</p>",
+            "content": "<p>Good design is in the details. Use the form below to share your questions and photos with us.</p>",
             "link": "",
             "label": "",
             "button_type": "button"
@@ -64,9 +79,8 @@
         "text_above_KwMNJW": {
           "type": "text-above",
           "settings": {
-            "heading": "",
             "subheading": "<p>Step 02</p>",
-            "content": "<p>Sit tight! You’ll get your personalized style guide and product links in 2 business days.</p>",
+            "content": "<p>Expert advice is on the way. You’ll receive a personalized style guide and product links within 2 business days.</p>",
             "link": "",
             "label": "",
             "button_type": "button"
@@ -77,7 +91,8 @@
           "settings": {
             "heading": "",
             "subheading": "<p>In the meantime, if you have any other questions:</p>",
-            "content": "<p>Email: <a href=\"mailto:hello@pepper-home.com\" target=\"_blank\" title=\"mailto:hello@pepper-home.com\"><span style=\"text-decoration:underline\">hello@pepper-home.com</span></a><br/>Call or Text: <a href=\"tel: 866.864.7143\" target=\"_blank\" title=\"tel: 866.864.7143\"><span style=\"text-decoration:underline\">866.864.7143</span></a><br/>Live Chat: <a href=\"#\" title=\"7 days a week\"><span style=\"text-decoration:underline\">7 days a week</span></a></p>",
+            "content": "<p>Email:&nbsp;<a href=\"mailto:hello@pepper-home.com\" target=\"_blank\" title=\"mailto:hello@pepper-home.com\"><span style=\"text-decoration:underline\">hello@pepper-home.com</span></a></p>",
+            "content_html": "<p>Live Chat: <a href=\"#\" title=\"7 days a week\" onclick=\"event.preventDefault(); window.remark('open');\"><span style=\"text-decoration:underline\">7 days a week</span></a></p>\n\n<p>Call/Text: <a href=\"tel:8668647143\" title=\"Call or Text\">866.864.7143</a> (M-F: 9-5 Est)</p>",
             "link": "",
             "label": "",
             "button_type": "button"
@@ -91,25 +106,101 @@
       ],
       "name": "Image with split text",
       "settings": {
-        "background_color": "",
-        "image": "shopify://shop_images/Group_45.png",
-        "image_mobile": "shopify://shop_images/Group_46.png",
-        "text_alignment": "left",
-        "desktop_alignment": "left",
+        "background_color": "#f3f1ec",
+        "image": "shopify://shop_images/Collection-Thatcher-Forest-Pillow_jpg_d0f8329a-63ed-4712-b15f-58598e1aee3c.png",
+        "image_mobile": "shopify://shop_images/Collection-Thatcher-Forest-Pillow.jpg_1.png",
+        "text_alignment": "center",
+        "heading": "How it works:",
+        "color_scheme": "background-primary",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "section_rich_text_nf3EMK": {
+      "type": "section-rich-text",
+      "blocks": {
+        "heading_TbDLha": {
+          "type": "heading",
+          "settings": {
+            "heading": "Complimentary Design Assistance",
+            "heading_tag": "h2",
+            "heading_size": 32,
+            "heading_size_mobile": 24,
+            "spacing_between": 8,
+            "spacing_between_mobile": 8
+          }
+        },
+        "text_87hKkF": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "body": "<p>Submit your information here and we will respond via email within 2 business days.</p>",
+            "body_font_size": 14,
+            "content_width": "",
+            "spacing_between": 24
+          }
+        }
+      },
+      "block_order": [
+        "heading_TbDLha",
+        "text_87hKkF"
+      ],
+      "name": "Rich text",
+      "settings": {
+        "text_alignment": "center",
+        "text_alignment_mobile": "center",
+        "width": "section-width--full-padded",
+        "padding_top": 80,
+        "padding_bottom": 8,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 8,
+        "color_scheme": "background-primary"
+      }
+    },
+    "1789008907d03da5f6": {
+      "type": "apps",
+      "blocks": {
+        "forms_inline_XHX8bk": {
+          "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+          "settings": {
+            "form_id": "1146594",
+            "text_color": "#242524",
+            "button_background_color": "#d1cfbb",
+            "button_label_color": "#242524",
+            "links_color": "#7d7364",
+            "errors_color": "#e02229",
+            "text_alignment": "center",
+            "form_alignment": "center",
+            "padding_top": 0,
+            "padding_bottom": 24,
+            "padding_right": 0,
+            "padding_left": 0
+          }
+        }
+      },
+      "block_order": [
+        "forms_inline_XHX8bk"
+      ],
+      "settings": {
+        "include_margins": true,
+        "padded": false,
         "color_scheme": "background-primary"
       }
     },
     "custom_code_fztRQ7": {
       "type": "custom-code",
+      "disabled": true,
       "name": "Custom Code",
       "settings": {
-        "background_color": "#f3f1ec",
+        "background_color": "#ffffff",
         "include_margins": true,
         "title": "Complimentary Design Assistance",
         "description": "Submit your information here and we will respond via email within 2 business days.",
         "code": "<script type=\"text/javascript\" src=\"https://form.jotform.com/jsform/242195537120048\"></script>",
-        "padding_top": 60,
-        "padding_bottom": 0,
+        "padding_top": 80,
+        "padding_bottom": 80,
         "padding_top_mobile": 40,
         "padding_bottom_mobile": 0
       }
@@ -160,16 +251,41 @@
         "apply_new_style": false,
         "section_full_width": "no",
         "is_slider": true,
-        "heading": "Real <em>Customers</em>. Curated <em>Spaces</em>.",
-        "subheading": "See how our customers have peppered their homes.",
+        "heading": "Pepper at <em>Your</em> Place",
+        "subheading": "See how our pieces come to life in homes like yours.",
         "label_view_all": "see more",
         "link_view_all": "shopify://pages/justaddpepper",
+        "background_color": "#f3f1ec",
         "hub_section": ""
       }
     },
     "customer_reviews_simple_9KeXWA": {
       "type": "customer-reviews-simple",
       "blocks": {
+        "review_knqUpP": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "content": "<p>I had received an outrageous quote for drapes and looked for alternatives and found Pepper Home. I took a chance and I am so glad I did! The drapes are beautiful, and the fabric is heavyweight and quality.</p>",
+            "source": "LAUREN E."
+          }
+        },
+        "review_RRfrt8": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "content": "<p>The bed is STUNNING. The quality is top notch. And the best part was that it arrived so quickly. I couldn’t believe when I got a notification that it was on its way. Custom + quality is so hard to find, and then you add in the quick turnaround and it’s just the cherry on top.</p>",
+            "source": "Julianna M."
+          }
+        },
+        "review_QMeAMa": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "content": "<p>This is the first time I’ve ever ordered drapes online, and I could not be happier with the purchase. Very high quality and craftsmanship. I am obsessed with the beauty!</p>",
+            "source": "Jennifer B."
+          }
+        },
         "review_ptErbt": {
           "type": "review",
           "settings": {
@@ -225,36 +341,30 @@
             "content": "<p>The customer support is outstanding having answers for the customerin less than 12 hours. And most importantly the quality of the fabrics, customization, and the made to order products is like no other. Not a single thread was out of place!</p>",
             "source": "Brenda C."
           }
-        },
-        "review_i6nJ9p": {
-          "type": "review",
-          "settings": {
-            "stars": 5,
-            "content": "<p>I have decorated multiple homes, employed numerous online retail sites and Pepper Home is definitely one of the best! Their prices, quality, production time, and customer service is unmatched!!!</p>",
-            "source": "Elizabeth A."
-          }
         }
       },
       "block_order": [
+        "review_knqUpP",
+        "review_RRfrt8",
+        "review_QMeAMa",
         "review_ptErbt",
         "review_fmr8Wg",
         "review_bYgxhe",
         "review_yFHNAb",
         "review_EmgyeU",
         "review_UGVF7d",
-        "review_UNTDM8",
-        "review_i6nJ9p"
+        "review_UNTDM8"
       ],
       "name": "Customer reviews simple",
       "settings": {
-        "heading": "Read the Design Help Reviews",
+        "heading": "Read the Reviews",
         "subheading": "",
         "button_text": "Read more",
         "button_link": "shopify://pages/reviews",
-        "color_scheme": "background-secondary",
+        "color_scheme": "background-primary",
         "show_dots": false,
         "show_buttons": true,
-        "hub_section": "design-assistance"
+        "hub_section": ""
       }
     },
     "section_text_with_icon_column_XBbHQ8": {
@@ -307,10 +417,13 @@
     }
   },
   "order": [
+    "section_page_title_mNiKPR",
     "main",
     "1633906520fdc0b68b",
     "section_image_with_text_column_JgMzwk",
     "section_image_split_text_drLGXc",
+    "section_rich_text_nf3EMK",
+    "1789008907d03da5f6",
     "custom_code_fztRQ7",
     "1633919852698f21d8",
     "customer_reviews_simple_9KeXWA",

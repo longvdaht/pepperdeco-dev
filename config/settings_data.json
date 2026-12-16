@@ -29,8 +29,13 @@
     "cart_show_shipping_threshold": true,
     "shipping_threshold": 300,
     "cart_link": "shopify://collections/custom",
+    "trade_promo_enabled": false,
+    "trade_promo_message": "Black Friday pricing applied in cart",
+    "trade_promo_end": "2026-11-19 08:00 -0500",
     "checkout_customization": true,
     "page_width": "1200",
+    "show_type_in_title_search_header": true,
+    "show_type_in_title_search_page": true,
     "search_menu": "popular-searches",
     "search_featured_products": [
       "sheercurtain-sheer-madeline-flour-custom",
@@ -71,6 +76,8 @@
       "trim-samples"
     ],
     "search_black_list_page": "",
+    "wallpaper_tier_1_title": "Core Tier",
+    "embroidery_preview_alt_tag": "personalization-preview",
     "colors_button_second_background": "#ffffff",
     "checkout_header_image": "",
     "checkout_logo_image": "shopify://shop_images/8-Script.png",
@@ -99,7 +106,7 @@
             "type": "announcement",
             "disabled": true,
             "settings": {
-              "text": "Save  <strong>20% OFF</strong> sitewide now through 11/10.",
+              "text": "Final hours: <strong>20% off sitewide</strong>. Applied automatically in cart.",
               "link": "shopify://blogs/the-thread/holiday-lead-times"
             }
           },
@@ -119,6 +126,13 @@
               "link": "shopify://collections/sample-sale"
             }
           },
+          "8b28e789-7ecc-4f5b-bd32-e25cb910da4f": {
+            "type": "announcement",
+            "settings": {
+              "text": "Get your Pepper Home gift card",
+              "link": "shopify://products/gift-card-digital"
+            }
+          },
           "62c44688-4731-4047-aeb5-aeca647afd6c": {
             "type": "announcement",
             "settings": {
@@ -128,16 +142,10 @@
           },
           "announcement_FtU3hA": {
             "type": "announcement",
+            "disabled": true,
             "settings": {
               "text": "Introducing Woven Wood Shades!",
               "link": "shopify://collections/custom-woven-wood-shades"
-            }
-          },
-          "8b28e789-7ecc-4f5b-bd32-e25cb910da4f": {
-            "type": "announcement",
-            "settings": {
-              "text": "Get your Pepper Home gift card",
-              "link": "shopify://products/gift-card-digital"
             }
           },
           "642c7e03-1a51-40ac-b86d-cb391064354f": {
@@ -174,10 +182,9 @@
           },
           "55f7c32b-5b67-41de-b160-26f446a87a27": {
             "type": "announcement",
-            "disabled": true,
             "settings": {
               "text": "Holiday shipping deadlines | <strong>VIEW</strong>",
-              "link": "shopify://blogs/pep-talk/holiday-lead-times"
+              "link": "shopify://blogs/the-thread/holiday-lead-times"
             }
           }
         },
@@ -185,9 +192,9 @@
           "13c954a3-dc00-4f11-8152-ba2b3e28c6fd",
           "announcement_QwJrxi",
           "cdc8e559-0bbe-41dc-8063-7c87f3e92df9",
+          "8b28e789-7ecc-4f5b-bd32-e25cb910da4f",
           "62c44688-4731-4047-aeb5-aeca647afd6c",
           "announcement_FtU3hA",
-          "8b28e789-7ecc-4f5b-bd32-e25cb910da4f",
           "642c7e03-1a51-40ac-b86d-cb391064354f",
           "7f80f487-60d4-4f96-bfaf-3f6a802a970f",
           "68947099-1921-4e59-9b90-342a6ccbac64",
@@ -257,11 +264,12 @@
               "image": "shopify://shop_images/fabric_swatch-madeline_cornflower_720.png"
             }
           },
-          "image_RQfbLV": {
+          "image_hnBpBX": {
             "type": "image",
             "settings": {
-              "parent_title": "",
-              "child_title": ""
+              "parent_title": "Giftables",
+              "child_title": "",
+              "image": "shopify://shop_images/nav-giftables-pouch-quinn-illustrated-400.png"
             }
           },
           "image_CkjHWg": {
@@ -321,7 +329,7 @@
           "image_LKUbhd",
           "image_Vaahw8",
           "image_zyxtz9",
-          "image_RQfbLV",
+          "image_hnBpBX",
           "image_CkjHWg",
           "image_dJhnBe",
           "image_mjwgxA",
@@ -407,39 +415,29 @@
     },
     "content_for_index": [],
     "blocks": {
-      "733389323033596483": {
+      "855628211100114053": {
+        "type": "shopify://apps/klaviyo-email-marketing-sms/blocks/klaviyo-onsite-embed/2632fe16-c075-4321-a88b-50b567f42507",
+        "disabled": false,
+        "settings": {}
+      },
+      "16339721453b2139fe": {
         "type": "shopify://apps/okendo/blocks/theme-settings/bb689e69-ea70-4661-8fb7-ad24a2e23c29",
         "disabled": false,
         "settings": {
-          "show_preview_data": true
+          "show_preview_data": false
         }
       },
-      "13404945217663073764": {
-        "type": "shopify://apps/b2b-wishlist-project-planner/blocks/wishlist_app/faa9bf4c-9c03-4215-8af7-e2122a5d5f27",
+      "9431864395560886015": {
+        "type": "shopify://apps/polar-analytics/blocks/polar-tracker/019c2e93-19fa-7dab-8368-903d1c54902c",
         "disabled": false,
         "settings": {
-          "text_wishlist": "Project",
-          "text_wishlist_plural": "Projects",
-          "text_subgroup": "Room",
-          "text_subgroup_plural": "Rooms",
-          "link_to_product": true,
-          "open_product_new_tab": true,
-          "quote_only_hide_on_product": false,
-          "quote_only_price_selectors": "#price_buy",
-          "quote_only_buy_selectors": "[id^=\"ProductInfo-\"] .product-form__submit[name=\"add\"]\nbutton[name=\"checkout\"]",
-          "v2_text_color": "#111111",
-          "v2_card_background": "#FBF6EF",
-          "v2_card_border_color": "#E7DFD3",
-          "v2_tile_background": "#F6EFE7",
-          "v2_thumbnail_background": "#F0E8DC",
-          "v2_input_background": "#FFFEF9",
-          "v2_panel_background": "#FBF6EF",
-          "v2_primary_button_background": "#111111",
-          "v2_primary_button_text_color": "#FFFFFF",
-          "v2_action_button_background": "#FFFFFF",
-          "v2_action_button_text_color": "#111111",
-          "v2_action_button_border_color": "#D9D2C7"
+          "debug_mode": false
         }
+      },
+      "2200952712151285029": {
+        "type": "shopify://apps/microsoft-clarity/blocks/brandAgents_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
+        "disabled": false,
+        "settings": {}
       }
     }
   },

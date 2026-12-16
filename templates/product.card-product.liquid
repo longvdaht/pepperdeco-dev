@@ -350,12 +350,15 @@
           {%- if has_fabric_groups -%}
             {%- if current_fabric_type != blank -%}
               <fabric-card-option class="fabric-option-wrapper" data-product-id="{{ product.id }}">
+                <ul class="fabric-option-list list-unstyled" role="list" aria-label="{{ 'sections.collection_template.color_options_label' | t: product: product.title | escape }}">
                 {% if product.metafields.custom.option_image %}
-                  <a href="{{ product.url }}" class="image-option current" title="{{ product.title }}">
+                  <li>
+                    <button type="button" class="image-option current" data-url="{{ product.url }}" aria-current="true" title="{{ product.title }}">
                     <span class="image-block">
                       <img src="{{ product.metafields.custom.option_image | image_url: width: '100' }}" width="45" height="45" loading="lazy" alt="{{ product.title }}">
                     </span>
-                  </a>
+                  </button>
+                  </li>
                 {%- endif -%}
                 {%- assign current_group_count = 0 -%}
                 {%- for otherProduct in group1 -%}
@@ -367,11 +370,13 @@
                       {%- assign seen_in_current = seen_in_current | append: op_id_str -%}
                       {%- assign current_group_count = current_group_count | plus: 1 -%}
                       {% if current_group_count <= 3 %}
-                        <a class="image-option" href="{{ otherProduct.url }}">
+                        <li>
+                          <button type="button" class="image-option" data-url="{{ otherProduct.url }}">
                           <span class="image-block">
                             <img src="{{ otherProduct.metafields.custom.option_image | image_url: width: '100' }}" width="45" height="45" loading="lazy" alt="{{ otherProduct.title }}">
                           </span>
-                        </a>
+                        </button>
+                        </li>
                       {% else %}
                         {% break %}
                       {% endif %}
@@ -388,11 +393,13 @@
                       {%- unless seen_in_current contains op_id_str -%}
                         {%- assign seen_in_current = seen_in_current | append: op_id_str -%}
                         {%- assign current_group_count = current_group_count | plus: 1 -%}
-                        <a class="image-option" href="{{ otherProduct.url }}">
+                        <li>
+                          <button type="button" class="image-option" data-url="{{ otherProduct.url }}">
                           <span class="image-block">
                             <img src="{{ otherProduct.metafields.custom.option_image | image_url: width: '100' }}" width="45" height="45" loading="lazy" alt="{{ otherProduct.title }}">
                           </span>
-                        </a>
+                        </button>
+                        </li>
                       {%- endunless -%}
                     {%- else -%}
                       {%- break -%}
@@ -401,8 +408,9 @@
                 {%- endif -%}
 
                 {% if current_group_count > 3 %}
-                  <a href="{{ product.url }}" title="more" class="show-more">+ more</a>
+                  <li><a href="{{ product.url }}" class="show-more" aria-label="{{ 'sections.collection_template.show_more_label' | t: product: product.title | escape }}">+ more</a></li>
                 {% endif  %}
+              </ul>
               </fabric-card-option>
             {%- endif -%}
           {%- endif -%}

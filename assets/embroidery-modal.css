@@ -538,3 +538,7 @@ embroidery-options .trim-options.product-form__input {
   text-transform: uppercase;
   font-weight: var(--font-button-weight);
 }
+
+.embroidery-step-error {
+  margin-bottom: 8px;
+}

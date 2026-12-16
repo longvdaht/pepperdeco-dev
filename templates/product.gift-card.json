@@ -72,9 +72,7 @@
         "padding_top": 40,
         "padding_bottom": 40,
         "padding_top_mobile": 24,
-        "padding_bottom_mobile": 40,
-        "pompom_message": "",
-        "pompom_trims": ""
+        "padding_bottom_mobile": 40
       }
     },
     "product-recommendations": {

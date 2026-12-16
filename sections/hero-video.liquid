@@ -16,7 +16,12 @@
     role="list"
   >
     {%- for block in section.blocks -%}
-      <li class="carousel-cell grid__item{% if block.settings.enable_overlay %} enable-overlay{% endif %} {{ block.settings.style_text }}" style="--overlay-color: {{ block.settings.overlay | color_modify: 'alpha', block.settings.overlay_opacity }};" {{ block.shopify_attributes }}>
+      {%- comment -%} 
+        "middle-right" and friends: split so each axis gets its own class, which
+        keeps the CSS to plain class selectors (see section-hero-carousel.css).
+      {%- endcomment -%}
+      {%- assign content_position = block.settings.content_position | split: '-' -%}
+      <li class="carousel-cell grid__item{% if block.settings.enable_overlay %} enable-overlay{% endif %} {{ block.settings.style_text }}{% if block.settings.content_position != blank %} content-position content-y-{{ content_position[0] }} content-x-{{ content_position[1] }}{% endif %}" style="--overlay-color: {{ block.settings.overlay | color_modify: 'alpha', block.settings.overlay_opacity }};" {{ block.shopify_attributes }}>
         {%- if block.settings.link != blank -%}
           <a href="{{ block.settings.link }}" class="hero-link-overlay" aria-hidden="true" tabindex="-1"></a>
         {%- endif -%}
@@ -180,7 +185,7 @@
               </span>
             {%- endif -%}
             {% if block.settings.link != blank %}
-              <a href="{{ block.settings.link }}" class="button">{{ block.settings.label }}</a>
+              <a href="{{ block.settings.link }}" class=" {% if block.settings.label != blank %}button{% endif %}">{{ block.settings.label }}</a>
             {% endif %}
           </div>
         </div>
@@ -347,6 +352,55 @@
             {
               "value": "style-2",
               "label": "Small text"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "label": "Content position",
+          "id": "content_position",
+          "default": "",
+          "info": "Where the heading, sub heading and button sit on the slide, at every screen size. \"From text style\" leaves them where the style above puts them.",
+          "options": [
+            {
+              "value": "",
+              "label": "From text style"
+            },
+            {
+              "value": "top-left",
+              "label": "Top left"
+            },
+            {
+              "value": "top-center",
+              "label": "Top center"
+            },
+            {
+              "value": "top-right",
+              "label": "Top right"
+            },
+            {
+              "value": "middle-left",
+              "label": "Middle left"
+            },
+            {
+              "value": "middle-center",
+              "label": "Middle center"
+            },
+            {
+              "value": "middle-right",
+              "label": "Middle right"
+            },
+            {
+              "value": "bottom-left",
+              "label": "Bottom left"
+            },
+            {
+              "value": "bottom-center",
+              "label": "Bottom center"
+            },
+            {
+              "value": "bottom-right",
+              "label": "Bottom right"
             }
           ]
         },
