@@ -5349,6 +5349,7 @@ class FabricDetailPopup extends HTMLElement {
     this.initialized = true;
 
     this.panel = this.querySelector('.fabric-detail-popup-wrapper');
+    if (!this.panel) return;
     this.els = {
       image: this.panel.querySelector('.fabric-detail-image img'),
       title: this.panel.querySelector('.fabric-detail-title'),

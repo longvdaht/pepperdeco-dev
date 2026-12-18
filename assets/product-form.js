@@ -87,17 +87,20 @@ if (!customElements.get("product-form")) {
         entries.forEach(([key, value]) => formData.append(key, value));
       }
 
-      // Shopify answers a rate-limited /cart/add with 429 and an HTML page, so parse JSON
-      // only when it is JSON. 422 (sold out, bad variant) is JSON with a description.
+      // Shopify answers a rate-limited /cart/add with 429 and an HTML page. 422 (sold out,
+      // bad variant) is JSON with a description. Don't check content-type: with
+      // fetchConfig("javascript") a successful add comes back as application/javascript.
       parseCartResponse(response) {
         if (response.status === 429) {
           throw new Error("Too many cart requests. Please wait a minute and try again.");
         }
-        const isJson = (response.headers.get("content-type") || "").includes("json");
-        if (!isJson) {
-          throw new Error("Something went wrong adding this item to your cart. Please try again.");
-        }
-        return response.json();
+        return response.text().then((text) => {
+          try {
+            return JSON.parse(text);
+          } catch (e) {
+            throw new Error("Something went wrong adding this item to your cart. Please try again.");
+          }
+        });
       }
 
       onSubmitHandler(evt) {
