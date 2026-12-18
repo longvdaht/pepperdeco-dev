@@ -717,7 +717,7 @@ if (!customElements.get("product-form")) {
               }
               if ((this.product.type === "Wallpaper") && (this.product.variant_title?.includes('Panels')) && parseInt(this.product.quantity) <= 5) {
                 items.push({
-                  id: 40628503150652,
+                  id: 52984071487775,
                   quantity: 1,
                   properties: {
                     _product_id: this.product.id,
@@ -730,7 +730,7 @@ if (!customElements.get("product-form")) {
                 parseInt(quantity_product) < 20 && !(this.product.variant_title?.includes('Panels'))
               ) {
                 items.push({
-                  id: 40628503150652,
+                  id: 52984071487775,
                   quantity: 1,
                   properties: {
                     _product_id: this.product.id,

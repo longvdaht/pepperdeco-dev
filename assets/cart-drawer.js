@@ -520,7 +520,7 @@ class CartDrawer extends HTMLElement {
       }
     }
 
-    const setupFeeItems = cart.items.filter((x) => x.id == '40628503150652');
+    const setupFeeItems = cart.items.filter((x) => x.id == '52984071487775');
     if (!wallpaperMinimumItems.length && !setupFeeItems.length) return;
     const updateProducts = {};
     const itemAdd = [];
@@ -573,7 +573,7 @@ class CartDrawer extends HTMLElement {
         }
         if (!isSetupFeeInCart && isWallPaperAdd) {
           itemAdd.push({
-            id: 40628503150652,
+            id: 52984071487775,
             quantity: 1,
             properties: {
               _product_id: wallpaper.id,
