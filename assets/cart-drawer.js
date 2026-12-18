@@ -609,7 +609,7 @@ class CartDrawer extends HTMLElement {
       }
     }
 
-    const rushProcessingItem = cart.items.filter((x) => x.id == '40429314441276');
+    const rushProcessingItem = cart.items.filter((x) => x.id == '52983870226719');
     if (!rushItems.length && !rushProcessingItem.length) return;
 
     // Rush items but no rush line (e.g. its variant id differs on this store): nothing to sync.
