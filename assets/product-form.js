@@ -87,9 +87,25 @@ if (!customElements.get("product-form")) {
         entries.forEach(([key, value]) => formData.append(key, value));
       }
 
+      // Shopify answers a rate-limited /cart/add with 429 and an HTML page, so parse JSON
+      // only when it is JSON. 422 (sold out, bad variant) is JSON with a description.
+      parseCartResponse(response) {
+        if (response.status === 429) {
+          throw new Error("Too many cart requests. Please wait a minute and try again.");
+        }
+        const isJson = (response.headers.get("content-type") || "").includes("json");
+        if (!isJson) {
+          throw new Error("Something went wrong adding this item to your cart. Please try again.");
+        }
+        return response.json();
+      }
+
       onSubmitHandler(evt) {
         evt.preventDefault();
         const submitButton = this.querySelector('[type="submit"]');
+        // A second click while the first add is still running would add the item twice.
+        if (submitButton?.classList.contains("loading")) return;
+        this.product = null;
 
         const trimSide = document.querySelector(
           '[name="properties[Trim]"]:checked'
@@ -535,13 +551,13 @@ if (!customElements.get("product-form")) {
           config.body = formData;
 
           fetch(`${routes.cart_add_url}`, config)
-            .then((response) => response.json())
+            .then((response) => this.parseCartResponse(response))
             .then((response) => {
               if (response.status) {
                 this.handleErrorMessage(response.description);
                 return;
               }
-              return {
+              this.product = {
                 id: response.id,
                 key: response.key,
                 title: response.product_title,
@@ -549,8 +565,10 @@ if (!customElements.get("product-form")) {
                 type: response.product_type,
                 quantity: response.quantity,
               };
+              return this.product;
             })
             .then((product) => {
+              if (!product) return;
               const items = [];
               // Bed platform: add item has price > 0
               const bedRadioChecked = document.querySelector('.bed-platform-checkbox:checked');
@@ -585,8 +603,8 @@ if (!customElements.get("product-form")) {
                 additionalProductsConfig.body = JSON.stringify({
                   items: items,
                 });
-                fetch(`${routes.cart_add_url}`, additionalProductsConfig)
-                  .then((response) => response.json())
+                return fetch(`${routes.cart_add_url}`, additionalProductsConfig)
+                  .then((response) => this.parseCartResponse(response))
                   .then((response) => {
                     if (response.status) {
                       this.handleErrorMessage(response.description);
@@ -599,19 +617,16 @@ if (!customElements.get("product-form")) {
                         .querySelector("embroidery-options")
                         .toggleLoading();
                     }
-                    this.cartDrawer?.fetchAndOpenCart();
                   });
-              } else {
-                return;
               }
             })
             .catch((e) => {
               console.error(e);
+              this.handleErrorMessage(e.message);
             })
             .finally(() => {
-              if (!this.embroidery) {
-                this.cartDrawer?.fetchAndOpenCart();
-              }
+              // The main item is in the cart, so show it even if an add-on failed.
+              if (this.product) this.cartDrawer?.fetchAndOpenCart();
               submitButton.classList.remove("loading");
               submitButton.removeAttribute("aria-disabled");
             });
@@ -644,7 +659,7 @@ if (!customElements.get("product-form")) {
           config.body = formData;
 
           fetch(`${routes.cart_add_url}`, config)
-            .then((response) => response.json())
+            .then((response) => this.parseCartResponse(response))
             .then((response) => {
               if (response.status) {
                 this.handleErrorMessage(response.description);
@@ -660,6 +675,8 @@ if (!customElements.get("product-form")) {
               };
             })
             .then(() => {
+              // The main add failed (error already shown): do not add rush / fee / platform.
+              if (!this.product) return;
               const items = [];
               // Bed platform: add item has price > 0
               const bedRadioChecked = document.querySelector('.bed-platform-checkbox:checked');
@@ -724,39 +741,26 @@ if (!customElements.get("product-form")) {
                 additionalProductsConfig.body = JSON.stringify({
                   items: items,
                 });
-                fetch(`${routes.cart_add_url}`, additionalProductsConfig)
-                  .then((response) => response.json())
+                // Returned so the cart opens once, after the add-ons are in. Opening it
+                // earlier ran the drawer's setup-fee check before the fee was added, so
+                // the drawer added its own fee too: extra /cart/add and /cart/update calls.
+                return fetch(`${routes.cart_add_url}`, additionalProductsConfig)
+                  .then((response) => this.parseCartResponse(response))
                   .then((response) => {
                     if (response.status) {
                       this.handleErrorMessage(response.description);
                       return response.status;
                     }
-                  })
-                  .finally(() => {
-                    this.cartDrawer?.fetchAndOpenCart();
                   });
-              } else {
-                return;
               }
             })
             .catch((e) => {
               console.error(e);
+              this.handleErrorMessage(e.message);
             })
             .finally(() => {
-              let quantity_product = 20;
-              if (this.product.variant_title) {
-                if (this.product.variant_title.match(/\d+/)) {
-                  quantity_product = this.product.variant_title.match(/\d+/)[0];
-                }
-              }
-
-              if (
-                !this.rushShipping ||
-                ((this.product.type === "Wallpaper") &&
-                  parseInt(quantity_product) < 20)
-              ) {
-                this.cartDrawer?.fetchAndOpenCart();
-              }
+              // The main item is in the cart, so show it even if an add-on failed.
+              if (this.product) this.cartDrawer?.fetchAndOpenCart();
               submitButton.classList.remove("loading");
               submitButton.removeAttribute("aria-disabled");
             });

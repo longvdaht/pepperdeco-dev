@@ -34,7 +34,7 @@
         {% if customer %}
         window.loomi_ctx.clientId = {{ customer.id | json }}
         {% endif %}
-        window.loomi_ctx.blockingConcent = {{shop.metafields.visually_io.blocking_concent.value}};
+        window.loomi_ctx.blockingConcent = {{shop.metafields.visually_io.blocking_concent.value | default: 'false'}};
         {{shop.metafields.visually_io.ttl.value}}
         {{shop.metafields.visually_io.embedded_tests.value}}
         {{shop.metafields.visually_io.embedded_flags.value}}

@@ -169,12 +169,43 @@ class CartDrawer extends HTMLElement {
     this.pendingLines = new Set();
   }
 
+  // Runs a cart request that the drawer makes on its own (setup fee / rush sync).
+  // A request that already failed is never retried on this page, and only one runs
+  // at a time: retrying after each fetchCart is what looped /cart/add into a 429.
+  autoSyncCart(url, payload) {
+    this.autoSyncFailed = this.autoSyncFailed || new Set();
+    const signature = url + JSON.stringify(payload);
+    if (this.autoSyncBusy || this.autoSyncFailed.has(signature)) return;
+    this.autoSyncBusy = true;
+
+    fetch(url, { ...fetchConfig(), body: JSON.stringify(payload) })
+      .then((response) => {
+        if (!response.ok) {
+          this.autoSyncFailed.add(signature);
+          console.warn(`Cart sync skipped: ${url} returned ${response.status}`);
+          return;
+        }
+        this.autoSyncBusy = false;
+        this.fetchCart();
+      })
+      .catch((error) => {
+        this.autoSyncFailed.add(signature);
+        console.error(error);
+      })
+      .finally(() => {
+        this.autoSyncBusy = false;
+      });
+  }
+
   fetchCart(callback) {
     fetch('/cart.js', {
       credentials: 'same-origin',
       method: 'GET',
     })
-      .then((resp) => resp.json())
+      .then((resp) => {
+        if (!resp.ok) throw new Error(`/cart.js returned ${resp.status}`);
+        return resp.json();
+      })
       .then((cart) => {
         if (cart.items.length !== 0) {
           this.outer.classList.remove('is-empty');
@@ -190,7 +221,7 @@ class CartDrawer extends HTMLElement {
         }
       })
       .catch((error) => {
-        throw new Error(error);
+        console.error(error);
       });
   }
 
@@ -210,8 +241,8 @@ class CartDrawer extends HTMLElement {
 
     fetch(`${routes.cart_change_url}`, { ...fetchConfig(), ...{ body } })
       .then((response) => {
-        if (response.status === 422) {
-          throw new Error(response.statusText);
+        if (!response.ok) {
+          throw new Error(response.statusText || String(response.status));
         } else {
           return response.text();
         }
@@ -507,16 +538,19 @@ class CartDrawer extends HTMLElement {
         let feeKey = '';
         let feeCount = 0;
         setupFeeItems.forEach((fee) => {
-          const matchingProductId = fee.properties['_product_id'];
-          if (fee.properties['_product_id'] == wallpaper.id) {
-            countPanelsUnder5 = wallpaperMinimumItems.filter(x => 
-              x.variantTitle.includes('Panels') && 
-              x.id === matchingProductId && x.quantity <= 5
+          // _product_id can come back as a string or a number, so compare as strings.
+          // A strict number/string mismatch counted 0 wallpapers, removed the fee, then
+          // re-added it on the next fetchCart: an endless /cart/update + /cart/add loop.
+          const matchingProductId = String(fee.properties['_product_id']);
+          if (matchingProductId === String(wallpaper.id)) {
+            countPanelsUnder5 = wallpaperMinimumItems.filter(x =>
+              (x.variantTitle || '').includes('Panels') &&
+              String(x.id) === matchingProductId && x.quantity <= 5
             ).length;
-            
+
             countUnder20 = wallpaperMinimumItems.filter(x =>
-              x.id === matchingProductId &&
-              x.quantity < 20 && !x.variantTitle.includes('Panels')
+              String(x.id) === matchingProductId &&
+              x.quantity < 20 && !(x.variantTitle || '').includes('Panels')
             ).length;
 
             feeKey = fee.key;
@@ -530,10 +564,11 @@ class CartDrawer extends HTMLElement {
           updateProducts[feeKey] = totalCount;
         }
         
+        const isPanels = (wallpaper.variantTitle || '').includes('Panels');
         let isWallPaperAdd = false;
-        if (wallpaper.quantity < 20 && !wallpaper.variantTitle.includes('Panels')) {
+        if (wallpaper.quantity < 20 && !isPanels) {
           isWallPaperAdd = true;
-        } else if (wallpaper.quantity <= 5 && wallpaper.variantTitle.includes('Panels')) {
+        } else if (wallpaper.quantity <= 5 && isPanels) {
           isWallPaperAdd = true;
         }
         if (!isSetupFeeInCart && isWallPaperAdd) {
@@ -551,42 +586,14 @@ class CartDrawer extends HTMLElement {
     }
 
     if (Object.keys(updateProducts).length) {
-      try {
-        fetch(routes.cart_update_url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            updates: updateProducts
-          })
-        }).then(response => {
-          this.closest('cart-drawer').fetchCart();
-        })
-          .catch((error) => {
-            console.log(error)
-          })
-      } catch (error) {
-        console.log(error)
-      }
+      this.autoSyncCart(routes.cart_update_url, { updates: updateProducts });
+      return;
     }
 
     if (!itemAdd.length) return;
-    const additionalProductsConfig = fetchConfig("javascript");
-    additionalProductsConfig.body = JSON.stringify({
-      items: itemAdd,
-    });
-    fetch(`${routes.cart_add_url}`, additionalProductsConfig)
-      .then((response) => response.json())
-      .then((response) => {
-        if (response.status) {
-          this.handleErrorMessage(response.description);
-          return response.status;
-        }
-      })
-      .finally(() => {
-        this.closest('cart-drawer').fetchCart();
-      });
+    // The setup fee variant id is hard-coded. If it does not exist on this store, the add
+    // fails every time; autoSyncCart then stops instead of retrying on every fetchCart.
+    this.autoSyncCart(routes.cart_add_url, { items: itemAdd });
   }
 
   checkRushQtyInCart(cart, event) {
@@ -605,30 +612,14 @@ class CartDrawer extends HTMLElement {
     const rushProcessingItem = cart.items.filter((x) => x.id == '40429314441276');
     if (!rushItems.length && !rushProcessingItem.length) return;
 
-    const updateProducts = {};
+    // Rush items but no rush line (e.g. its variant id differs on this store): nothing to sync.
+    // Reading rushProcessingItem[0] here used to throw "reading 'quantity'".
+    if (!rushProcessingItem.length) return;
     if (rushProcessingItem[0].quantity == rushItems.length) return;
-    updateProducts[rushProcessingItem[0].id] = rushItems.length;
 
-    if (Object.keys(updateProducts).length) {
-      try {
-        fetch(routes.cart_update_url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            updates: updateProducts
-          })
-        }).then(response => {
-          this.closest('cart-drawer').fetchCart();
-        })
-          .catch((error) => {
-            console.log(error)
-          })
-      } catch (error) {
-        console.log(error)
-      }
-    }
+    const updateProducts = {};
+    updateProducts[rushProcessingItem[0].key] = rushItems.length;
+    this.autoSyncCart(routes.cart_update_url, { updates: updateProducts });
   }
 }
 
